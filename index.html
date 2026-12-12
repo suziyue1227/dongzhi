@@ -1,2600 +1,344 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#05070d">
-<title>冬至 · 苏州与悉尼 | 太阳、地球与回归线</title>
-<meta name="description" content="冬至日太阳直射南回归线。以地球特写与自动公转轨道，对比苏州与悉尼的正午太阳高度和白昼时长。">
-<style>
-  :root{
-    --bg:#05070d;
-    --ink:#f4f1e7;
-    --muted:#98a6b9;
-    --dim:#6e7d91;
-    --line:rgba(255,255,255,.095);
-    --line-soft:rgba(255,255,255,.055);
-    --gold:#f4c46a;
-    --gold-strong:#ffd88d;
-    --suzhou:#ffb86b;
-    --sydney:#5de0c2;
-    --north:#7cb8ff;
-    --south:#f4c46a;
-    --panel:rgba(10,16,27,.68);
-    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
-    --sans:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-  }
-  *{box-sizing:border-box;}
-  html{color-scheme:dark; background:var(--bg);}
-  body{
-    margin:0;
-    min-width:320px;
-    min-height:100vh;
-    color:var(--ink);
-    font-family:var(--sans);
-    -webkit-font-smoothing:antialiased;
-    text-rendering:optimizeLegibility;
-    background:
-      radial-gradient(1100px 760px at 70% 44%, rgba(28,64,96,.24), transparent 68%),
-      radial-gradient(900px 640px at 12% 86%, rgba(120,72,30,.13), transparent 70%),
-      radial-gradient(1000px 760px at 48% -10%, rgba(28,44,72,.28), transparent 70%),
-      #05070d;
-    overflow-x:hidden;
-  }
-  body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    opacity:.18;
-    z-index:10;
-    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
-    mix-blend-mode:soft-light;
-  }
-  button{font:inherit; color:inherit;}
-  .app{
-    position:relative;
-    z-index:1;
-    width:100%;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-  }
-
-  /* ---------- top bar ---------- */
-  .topbar{
-    height:72px;
-    flex:none;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:24px;
-    padding:0 38px;
-    border-bottom:1px solid var(--line-soft);
-  }
-  .brand{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    min-width:0;
-  }
-  .brand-mark{
-    position:relative;
-    width:27px;
-    height:27px;
-    flex:none;
-    border:1px solid rgba(244,196,106,.42);
-    border-radius:50%;
-    display:grid;
-    place-items:center;
-    box-shadow:0 0 18px rgba(244,196,106,.08) inset;
-  }
-  .brand-mark::before,
-  .brand-mark::after{
-    content:"";
-    position:absolute;
-    width:1px;
-    height:5px;
-    background:rgba(244,196,106,.62);
-    top:-4px;
-    left:12px;
-  }
-  .brand-mark::after{
-    top:auto;
-    bottom:-4px;
-  }
-  .brand-mark span{
-    width:7px;
-    height:7px;
-    border-radius:50%;
-    background:var(--gold);
-    box-shadow:0 0 9px rgba(244,196,106,.95), 0 0 22px rgba(244,196,106,.38);
-  }
-  .brand-text{
-    display:flex;
-    flex-direction:column;
-    gap:2px;
-    line-height:1;
-  }
-  .brand-text strong{
-    font-size:12px;
-    font-weight:600;
-    letter-spacing:.2em;
-  }
-  .brand-text small{
-    color:var(--dim);
-    font-size:8.5px;
-    letter-spacing:.25em;
-    font-weight:500;
-  }
-  .top-center{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    color:#8d9aae;
-    font-size:10px;
-    letter-spacing:.24em;
-    white-space:nowrap;
-  }
-  .top-center i{
-    width:3px;
-    height:3px;
-    border-radius:50%;
-    background:rgba(244,196,106,.7);
-    box-shadow:0 0 7px rgba(244,196,106,.6);
-  }
-  .controls{
-    display:flex;
-    gap:8px;
-    flex:none;
-  }
-  .btn{
-    height:34px;
-    padding:0 13px;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    border:1px solid rgba(255,255,255,.11);
-    border-radius:999px;
-    background:rgba(255,255,255,.028);
-    color:#d3dce8;
-    font-size:10.5px;
-    letter-spacing:.06em;
-    cursor:pointer;
-    transition:background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .btn:hover{
-    background:rgba(255,255,255,.065);
-    border-color:rgba(255,255,255,.2);
-  }
-  .btn:active{transform:translateY(1px);}
-  .btn:focus-visible{
-    outline:2px solid rgba(244,196,106,.75);
-    outline-offset:3px;
-  }
-  .btn-icon{
-    width:15px;
-    display:inline-block;
-    text-align:center;
-    color:var(--gold);
-    font-size:10px;
-    line-height:1;
-  }
-  .btn.is-paused .btn-icon{color:var(--sydney);}
-  .btn-primary{
-    border-color:rgba(244,196,106,.27);
-    background:rgba(244,196,106,.055);
-    color:#f3e4c5;
-  }
-
-  /* ---------- main grid ---------- */
-  .layout{
-    width:100%;
-    max-width:1660px;
-    margin:0 auto;
-    flex:1;
-    display:grid;
-    grid-template-columns:minmax(310px, 340px) minmax(0,1fr) minmax(190px, 220px);
-    grid-template-rows:auto auto;
-    grid-template-areas:
-      "intro visual orbit"
-      "cities visual orbit";
-    column-gap:22px;
-    align-items:stretch;
-    padding:22px 38px 20px;
-  }
-  .intro{grid-area:intro; min-width:0; padding-top:4px;}
-  .cities{grid-area:cities; min-width:0; display:flex; flex-direction:column; gap:10px; margin-top:16px;}
-  .orbit-block{grid-area:orbit; min-width:0; margin-top:0; align-self:start;}
-  .visual{
-    grid-area:visual;
-    position:relative;
-    min-width:0;
-    min-height:690px;
-    border-radius:28px;
-    overflow:hidden;
-    isolation:isolate;
-  }
-  .visual::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    z-index:-1;
-    background:
-      radial-gradient(70% 62% at 61% 47%, rgba(16,42,70,.27), transparent 67%),
-      radial-gradient(38% 38% at 16% 67%, rgba(120,68,24,.10), transparent 72%);
-    pointer-events:none;
-  }
-  .visual::after{
-    content:"";
-    position:absolute;
-    inset:0;
-    z-index:5;
-    pointer-events:none;
-    border-radius:inherit;
-    box-shadow:inset 0 0 90px 18px rgba(2,5,10,.52);
-  }
-  #scene{
-    position:absolute;
-    inset:0;
-    width:100%;
-    height:100%;
-    display:block;
-    cursor:default;
-    touch-action:pan-y;
-  }
-  .visual.is-dragging,
-  .visual.is-dragging *{
-    user-select:none;
-  }
-  .visual.is-dragging #scene{
-    cursor:grabbing;
-  }
-  .visual:focus-visible{
-    outline:2px solid rgba(244,196,106,.55);
-    outline-offset:-5px;
-  }
-
-  /* ---------- intro copy ---------- */
-  .kicker{
-    display:flex;
-    align-items:center;
-    gap:9px;
-    color:var(--gold);
-    font-size:9.5px;
-    line-height:1;
-    letter-spacing:.23em;
-    text-transform:uppercase;
-  }
-  .kicker::before{
-    content:"";
-    width:22px;
-    height:1px;
-    background:linear-gradient(90deg, transparent, var(--gold));
-    opacity:.8;
-  }
-  h1{
-    margin:16px 0 13px;
-    font-family:var(--serif);
-    font-weight:600;
-    font-size:clamp(39px, 3.35vw, 52px);
-    line-height:1.19;
-    letter-spacing:-.025em;
-    color:#f7f3e9;
-  }
-  h1 em{
-    position:relative;
-    font-style:normal;
-    color:var(--gold);
-    white-space:nowrap;
-  }
-  h1 em::after{
-    content:"";
-    position:absolute;
-    left:1px;
-    right:2px;
-    bottom:.03em;
-    height:.055em;
-    border-radius:99px;
-    background:linear-gradient(90deg, rgba(244,196,106,.12), rgba(244,196,106,.6), rgba(244,196,106,.05));
-  }
-  .lede{
-    margin:0;
-    max-width:34em;
-    color:#aebacc;
-    font-size:12.6px;
-    line-height:1.9;
-    letter-spacing:.015em;
-  }
-  .keyline{
-    margin-top:17px;
-    padding:11px 0 10px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:16px;
-    border-top:1px solid var(--line);
-    border-bottom:1px solid var(--line);
-  }
-  .key-main{
-    display:flex;
-    align-items:baseline;
-    gap:9px;
-    min-width:0;
-  }
-  .key-label{
-    color:var(--dim);
-    font-size:9.5px;
-    letter-spacing:.12em;
-    white-space:nowrap;
-  }
-  .key-value{
-    font-family:var(--serif);
-    font-size:24px;
-    font-weight:600;
-    line-height:1;
-    color:var(--gold-strong);
-    letter-spacing:-.02em;
-    white-space:nowrap;
-    text-shadow:0 0 22px rgba(244,196,106,.16);
-  }
-  .key-value small{
-    margin-left:2px;
-    font-family:var(--sans);
-    font-size:11px;
-    font-weight:500;
-    color:var(--gold);
-    letter-spacing:0;
-  }
-  .key-side{
-    display:flex;
-    flex-direction:column;
-    align-items:flex-end;
-    gap:4px;
-    color:#c3cddb;
-    font-size:9.5px;
-    line-height:1.2;
-    white-space:nowrap;
-  }
-  .key-side span:last-child{
-    color:var(--dim);
-    font-size:8.5px;
-    letter-spacing:.04em;
-  }
-
-  /* ---------- city cards ---------- */
-  .city-card{
-    position:relative;
-    overflow:hidden;
-    padding:10px 14px 9px;
-    border:1px solid var(--line);
-    border-radius:15px;
-    background:
-      linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012) 54%, rgba(255,255,255,.02));
-    box-shadow:0 16px 38px -28px rgba(0,0,0,.8);
-  }
-  .city-card::before{
-    content:"";
-    position:absolute;
-    left:0;
-    top:14px;
-    bottom:14px;
-    width:2px;
-    border-radius:0 2px 2px 0;
-    background:var(--accent);
-    box-shadow:0 0 12px color-mix(in srgb, var(--accent) 56%, transparent);
-    opacity:.8;
-  }
-  .city-card::after{
-    content:"";
-    position:absolute;
-    width:100px;
-    height:100px;
-    right:-48px;
-    top:-53px;
-    border-radius:50%;
-    background:radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%);
-    pointer-events:none;
-  }
-  .suzhou{--accent:var(--suzhou);}
-  .sydney{--accent:var(--sydney);}
-  .city-head{
-    display:flex;
-    align-items:flex-start;
-    justify-content:space-between;
-    gap:12px;
-  }
-  .city-name{
-    display:flex;
-    align-items:baseline;
-    gap:7px;
-  }
-  .city-name h2{
-    margin:0;
-    font-size:16px;
-    line-height:1.2;
-    font-weight:600;
-    letter-spacing:.1em;
-  }
-  .city-name span{
-    color:var(--dim);
-    font-size:7.5px;
-    letter-spacing:.18em;
-    font-weight:500;
-  }
-  .city-coord{
-    margin:3px 0 0;
-    color:#7e8da1;
-    font-size:9px;
-    letter-spacing:.05em;
-    font-variant-numeric:tabular-nums;
-  }
-  .season-tag{
-    flex:none;
-    padding:3px 7px;
-    border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-    border-radius:999px;
-    background:color-mix(in srgb, var(--accent) 7%, transparent);
-    color:var(--accent);
-    font-size:8.5px;
-    line-height:1.2;
-    letter-spacing:.12em;
-  }
-  .city-stats{
-    display:flex;
-    align-items:flex-start;
-    gap:25px;
-    margin-top:8px;
-  }
-  .stat{
-    display:flex;
-    flex-direction:column;
-    gap:2px;
-    min-width:0;
-  }
-  .stat-value{
-    color:#f6f2e8;
-    font-size:21px;
-    line-height:1.05;
-    font-weight:600;
-    letter-spacing:-.035em;
-    font-variant-numeric:tabular-nums;
-  }
-  .stat-value small{
-    margin-left:1px;
-    color:#b8c4d3;
-    font-size:10px;
-    font-weight:500;
-    letter-spacing:0;
-  }
-  .stat-label{
-    color:#77869a;
-    font-size:8.5px;
-    letter-spacing:.06em;
-  }
-  .daybar{
-    position:relative;
-    height:3px;
-    margin-top:9px;
-    border-radius:99px;
-    background:rgba(255,255,255,.075);
-    overflow:hidden;
-  }
-  .daybar span{
-    display:block;
-    height:100%;
-    width:var(--day);
-    border-radius:99px;
-    background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 62%, #fff 8%), color-mix(in srgb, var(--accent) 76%, #fff 24%));
-    box-shadow:0 0 9px color-mix(in srgb, var(--accent) 42%, transparent);
-  }
-  .city-note{
-    margin:5px 0 0;
-    color:#8492a5;
-    font-size:9px;
-    line-height:1.45;
-    letter-spacing:.02em;
-  }
-  .city-note b{
-    color:#b6c2d1;
-    font-weight:500;
-  }
-
-  /* ---------- orbit ---------- */
-  .orbit-block{
-    position:relative;
-    padding:11px 13px 9px;
-    border:1px solid var(--line);
-    border-radius:15px;
-    background:linear-gradient(150deg, rgba(255,255,255,.038), rgba(255,255,255,.008) 70%);
-  }
-  .orbit-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    color:#b7c3d2;
-    font-size:9.5px;
-    letter-spacing:.16em;
-  }
-  .orbit-head > span:first-child{
-    display:flex;
-    align-items:center;
-    gap:7px;
-  }
-  .orbit-head > span:first-child::before{
-    content:"";
-    width:3px;
-    height:3px;
-    border-radius:50%;
-    background:var(--sydney);
-    box-shadow:0 0 7px rgba(93,224,194,.8);
-  }
-  .orbit-live{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    color:#748397;
-    font-size:7.5px;
-    letter-spacing:.12em;
-    white-space:nowrap;
-  }
-  .orbit-live i{
-    width:4px;
-    height:4px;
-    border-radius:50%;
-    background:var(--sydney);
-    box-shadow:0 0 0 0 rgba(93,224,194,.45);
-    animation:livePulse 2.4s ease-out infinite;
-  }
-  .is-paused .orbit-live i,
-  .orbit-block.is-paused .orbit-live i{animation:none; opacity:.35;}
-  @keyframes livePulse{
-    0%{box-shadow:0 0 0 0 rgba(93,224,194,.38);}
-    70%{box-shadow:0 0 0 7px rgba(93,224,194,0);}
-    100%{box-shadow:0 0 0 0 rgba(93,224,194,0);}
-  }
-  #orbit{
-    width:100%;
-    height:244px;
-    display:block;
-    margin:2px 0 0;
-  }
-  .orbit-readout{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:12px;
-    padding-top:7px;
-    border-top:1px solid var(--line-soft);
-  }
-  .orbit-date{
-    color:#e9e4d7;
-    font-family:var(--serif);
-    font-size:14px;
-    font-weight:600;
-    letter-spacing:.04em;
-    font-variant-numeric:tabular-nums;
-  }
-  .orbit-season{
-    color:#8493a8;
-    font-size:8.5px;
-    letter-spacing:.08em;
-    white-space:nowrap;
-  }
-  .orbit-note{
-    margin:4px 0 0;
-    color:#637186;
-    font-size:8px;
-    line-height:1.55;
-    letter-spacing:.015em;
-  }
-
-  /* ---------- scene overlays ---------- */
-  .scene-stamp{
-    position:absolute;
-    top:19px;
-    left:22px;
-    z-index:4;
-    display:flex;
-    align-items:center;
-    gap:9px;
-    color:#8190a5;
-    font-size:9px;
-    letter-spacing:.12em;
-    pointer-events:none;
-  }
-  .scene-stamp .tag{
-    padding:4px 8px;
-    border:1px solid rgba(244,196,106,.25);
-    border-radius:999px;
-    background:rgba(244,196,106,.055);
-    color:var(--gold);
-    font-size:8.5px;
-    letter-spacing:.12em;
-    box-shadow:0 0 20px -8px rgba(244,196,106,.5);
-  }
-  .scene-stamp .slash{
-    width:14px;
-    height:1px;
-    background:rgba(255,255,255,.14);
-  }
-  .drag-hint{
-    position:absolute;
-    top:20px;
-    right:22px;
-    z-index:4;
-    display:flex;
-    align-items:center;
-    gap:7px;
-    padding:4px 8px;
-    border:1px solid rgba(255,255,255,.10);
-    border-radius:999px;
-    background:rgba(7,12,21,.36);
-    color:#93a2b6;
-    font-size:9px;
-    letter-spacing:.12em;
-    pointer-events:none;
-    opacity:.96;
-    transition:opacity .2s ease, border-color .2s ease;
-  }
-  .drag-hint .drag-arrows{
-    color:var(--gold);
-    font-size:11px;
-    line-height:1;
-    letter-spacing:0;
-    opacity:.9;
-  }
-  .visual.is-dragging .drag-hint{
-    opacity:0;
-    border-color:rgba(244,196,106,.28);
-  }
-  .legend{
-    position:absolute;
-    left:22px;
-    right:22px;
-    bottom:16px;
-    z-index:4;
-    display:flex;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:9px 19px;
-    color:#8492a6;
-    font-size:9px;
-    letter-spacing:.045em;
-    pointer-events:none;
-  }
-  .legend-item{
-    display:flex;
-    align-items:center;
-    gap:7px;
-    white-space:nowrap;
-  }
-  .legend-line{
-    width:19px;
-    height:1px;
-    display:block;
-    flex:none;
-    position:relative;
-  }
-  .legend-line::after{
-    content:"";
-    position:absolute;
-    right:0;
-    top:-2px;
-    width:5px;
-    height:5px;
-    border-radius:50%;
-    background:currentColor;
-    box-shadow:0 0 8px currentColor;
-    opacity:.85;
-  }
-  .legend-line.north{color:var(--north); background:var(--north); opacity:.86;}
-  .legend-line.equator{color:rgba(255,255,255,.8); background:rgba(255,255,255,.58);}
-  .legend-line.south{color:var(--south); background:var(--south); opacity:.92;}
-  .legend b{
-    color:#d2dbe6;
-    font-weight:500;
-    font-variant-numeric:tabular-nums;
-  }
-  .legend .day-night{
-    margin-left:auto;
-    display:flex;
-    align-items:center;
-    gap:10px;
-    color:#69788d;
-    font-size:8px;
-    letter-spacing:.1em;
-  }
-  .legend .day-night i{
-    width:7px;
-    height:7px;
-    border-radius:50%;
-    display:inline-block;
-    margin-right:4px;
-    vertical-align:-1px;
-  }
-  .legend .lit{background:#f2ca86; box-shadow:0 0 7px rgba(244,196,106,.5);}
-  .legend .dark{background:#1f3a57; border:1px solid rgba(124,184,255,.28);}
-
-  /* ---------- footer ---------- */
-  .fineprint{
-    flex:none;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:18px;
-    padding:0 38px 18px;
-    color:#526074;
-    font-size:8.5px;
-    line-height:1.5;
-    letter-spacing:.045em;
-  }
-  .fineprint span:last-child{
-    text-align:right;
-    font-variant-numeric:tabular-nums;
-  }
-
-  /* ---------- responsive ---------- */
-  @media (max-width:1180px){
-    .layout{
-      grid-template-columns:322px minmax(0,1fr);
-      column-gap:20px;
-      padding-left:28px;
-      padding-right:28px;
-    }
-    .topbar{padding:0 28px;}
-    .fineprint{padding-left:28px; padding-right:28px;}
-    h1{font-size:clamp(37px, 4vw, 46px);}
-    .city-stats{gap:20px;}
-    .visual{min-height:650px;}
-  }
-  @media (max-width:960px){
-    .top-center{display:none;}
-    .layout{
-      grid-template-columns:1fr;
-      grid-template-rows:auto auto auto auto;
-      grid-template-areas:
-        "intro"
-        "visual"
-        "cities"
-        "orbit";
-      row-gap:18px;
-      padding:20px 24px 22px;
-      align-content:start;
-    }
-    .visual{min-height:560px; border-radius:24px;}
-    .intro{max-width:680px;}
-    h1{font-size:48px;}
-    .cities{
-      flex-direction:row;
-      margin-top:0;
-    }
-    .city-card{flex:1;}
-    .orbit-block{margin-top:0;}
-    .orbit-block #orbit{height:118px;}
-    .fineprint{padding:0 24px 16px;}
-  }
-  @media (max-width:680px){
-    .topbar{
-      height:62px;
-      padding:0 16px;
-      gap:12px;
-    }
-    .brand-text small{display:none;}
-    .brand-text strong{font-size:11px; letter-spacing:.14em;}
-    .btn{height:32px; padding:0 11px; font-size:9.5px;}
-    .btn-reset .btn-label{display:none;}
-    .btn-reset{width:34px; padding:0; justify-content:center;}
-    .layout{padding:18px 16px 20px; row-gap:15px;}
-    .visual{min-height:485px; border-radius:20px;}
-    h1{font-size:43px; margin-top:14px;}
-    .lede{font-size:12px;}
-    .keyline{margin-top:15px;}
-    .key-value{font-size:22px;}
-    .cities{flex-direction:column; gap:10px;}
-    .city-card{width:100%;}
-    .scene-stamp{top:14px; left:15px; gap:7px; font-size:8px;}
-    .scene-stamp .tag{font-size:7.5px; padding:3px 7px;}
-    .scene-stamp .slash{width:9px;}
-    .drag-hint{top:14px; right:15px; gap:5px; padding:3px 7px; font-size:7.5px;}
-    .drag-hint .drag-arrows{font-size:10px;}
-    .legend{
-      left:15px; right:15px; bottom:11px;
-      gap:7px 12px; font-size:8px;
-    }
-    .legend-line{width:14px;}
-    .legend .day-night{display:none;}
-    .orbit-block #orbit{height:112px;}
-    .fineprint{
-      flex-direction:column;
-      align-items:flex-start;
-      gap:5px;
-      padding:0 16px 16px;
-    }
-    .fineprint span:last-child{text-align:left;}
-  }
-  @media (max-width:380px){
-    h1{font-size:39px;}
-    .btn-label{display:none;}
-    .btn{width:34px; padding:0; justify-content:center;}
-    .visual{min-height:455px;}
-  }
-  /* short laptop screens: keep the whole observatory above the fold */
-  @media (min-width:961px) and (max-height:860px){
-    .topbar{height:62px;}
-    .layout{padding-top:14px; padding-bottom:12px;}
-    h1{font-size:clamp(34px, 3.1vw, 42px); margin:12px 0 10px;}
-    .lede{font-size:12px; line-height:1.7;}
-    .keyline{margin-top:12px; padding:8px 0 7px;}
-    .cities{margin-top:12px; gap:8px;}
-    .city-card{padding:8px 12px;}
-    .city-stats{margin-top:6px;}
-    .daybar{margin-top:7px;}
-    .city-note{margin-top:4px; font-size:8.5px;}
-    .orbit-block{margin-top:10px; padding:9px 12px 8px;}
-    #orbit{height:84px;}
-    .orbit-note{display:none;}
-    .visual{min-height:590px;}
-    .fineprint{padding-bottom:10px;}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important;}
-    .btn{transition:none;}
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冬至 · 太阳与地球 · 苏州 & 悉尼</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            backdrop-filter: blur(10px);
+            border-left: 6px solid #ffaa00;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            pointer-events: none;
+            z-index: 100;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        #info h1 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #ffaa00;
+        }
+        #info p {
+            margin: 6px 0 0 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .city-tag {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.3);
+            pointer-events: none;
+            z-index: 200;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .suzhou {
+            color: #7ec8e3;
+            border-color: #7ec8e3;
+        }
+        .sydney {
+            color: #ffb347;
+            border-color: #ffb347;
+        }
+        #note {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(4px);
+        }
+    </style>
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="brand" aria-label="冬至观测室">
-      <span class="brand-mark" aria-hidden="true"><span></span></span>
-      <div class="brand-text">
-        <strong>冬至观测室</strong>
-        <small>DECEMBER SOLSTICE</small>
-      </div>
+    <div id="info">
+        <h1>❄️ 冬至 · 太阳与地球 ❄️</h1>
+        <p>苏州 (北纬31.3°) 与 悉尼 (南纬33.9°) · 太阳直射南回归线</p>
     </div>
-    <div class="top-center" aria-hidden="true">苏州 <i></i> 悉尼</div>
-    <div class="controls">
-      <button class="btn btn-primary" id="playBtn" type="button">
-        <span class="btn-icon" aria-hidden="true">Ⅱ</span>
-        <span class="btn-label">暂停公转</span>
-      </button>
-      <button class="btn btn-reset" id="resetBtn" type="button">
-        <span class="btn-icon" aria-hidden="true">↺</span>
-        <span class="btn-label">回到冬至</span>
-      </button>
-    </div>
-  </header>
+    <div id="note">冬至日 · 太阳位于南回归线 (23.5°S) · 悉尼日照更长</div>
 
-  <main class="layout">
-    <section class="intro" aria-labelledby="pageTitle">
-      <div class="kicker">12月 · 北半球冬至</div>
-      <h1 id="pageTitle">太阳，落在<br><em>南回归线</em>上</h1>
-      <p class="lede">冬至日，太阳直射点抵达一年中的最南端。苏州的白昼被压到最短，而南半球的悉尼，正处在夏天最长的日照里。</p>
-      <div class="keyline">
-        <div class="key-main">
-          <span class="key-label">太阳直射点</span>
-          <span class="key-value">23.44<small>°S</small></span>
-        </div>
-        <div class="key-side">
-          <span>南回归线</span>
-          <span>冬至 · 12月21日前后</span>
-        </div>
-      </div>
-    </section>
+    <!-- 引入 Three.js 和辅助库 -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
 
-    <section class="visual" id="visual" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" aria-label="冬至日地球特写：太阳从南回归线方向照射地球，苏州与悉尼分别位于北半球和南半球。可左右拖动地球，或用左右方向键旋转经度">
-      <canvas id="scene" role="img" aria-label="地球、太阳、南北回归线和苏州、悉尼位置示意图，可左右拖动旋转"></canvas>
-      <div class="scene-stamp" aria-hidden="true">
-        <span class="tag">冬至特写</span>
-        <span class="slash"></span>
-        <span>太阳直射 23.44°S</span>
-      </div>
-      <div class="drag-hint" aria-hidden="true">
-        <span class="drag-arrows">↔</span>
-        <span>拖动地球</span>
-      </div>
-      <div class="legend">
-        <span class="legend-item"><i class="legend-line north"></i>北回归线 <b>23.44°N</b></span>
-        <span class="legend-item"><i class="legend-line equator"></i>赤道 <b>0°</b></span>
-        <span class="legend-item"><i class="legend-line south"></i>南回归线 <b>23.44°S</b></span>
-        <span class="day-night"><span><i class="lit"></i>受光面</span><span><i class="dark"></i>背光面</span></span>
-      </div>
-    </section>
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-    <section class="cities" aria-label="苏州与悉尼冬至日数据">
-      <article class="city-card suzhou">
-        <div class="city-head">
-          <div>
-            <div class="city-name"><h2>苏州</h2><span>SUZHOU</span></div>
-            <p class="city-coord">31.30°N · 120.62°E</p>
-          </div>
-          <span class="season-tag">冬季</span>
-        </div>
-        <div class="city-stats">
-          <div class="stat">
-            <span class="stat-value" id="szAlt">35.3<small>°</small></span>
-            <span class="stat-label">正午太阳高度</span>
-          </div>
-          <div class="stat">
-            <span class="stat-value" id="szDay">10<small>时</small>07<small>分</small></span>
-            <span class="stat-label">白昼时长 · 约</span>
-          </div>
-        </div>
-        <div class="daybar" aria-hidden="true"><span id="szBar" style="--day:42.1%"></span></div>
-        <p class="city-note">正午太阳位于<b>正南</b>，阳光斜射，白昼全年最短。</p>
-      </article>
+        // --- 初始化场景、相机、渲染器 ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050510);
 
-      <article class="city-card sydney">
-        <div class="city-head">
-          <div>
-            <div class="city-name"><h2>悉尼</h2><span>SYDNEY</span></div>
-            <p class="city-coord">33.87°S · 151.21°E</p>
-          </div>
-          <span class="season-tag">夏季</span>
-        </div>
-        <div class="city-stats">
-          <div class="stat">
-            <span class="stat-value" id="sydAlt">79.6<small>°</small></span>
-            <span class="stat-label">正午太阳高度</span>
-          </div>
-          <div class="stat">
-            <span class="stat-value" id="sydDay">14<small>时</small>25<small>分</small></span>
-            <span class="stat-label">白昼时长 · 约</span>
-          </div>
-        </div>
-        <div class="daybar" aria-hidden="true"><span id="sydBar" style="--day:60.0%"></span></div>
-        <p class="city-note">正午太阳位于<b>正北</b>，阳光近乎直射，白昼全年最长。</p>
-      </article>
-    </section>
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(5, 4, 18);
 
-    <section class="orbit-block" id="orbitBlock" aria-label="地球公转轨道自动演示">
-      <div class="orbit-head">
-        <span>地球公转</span>
-        <span class="orbit-live"><i></i>自动演示</span>
-      </div>
-      <canvas id="orbit" role="img" aria-label="地球绕太阳公转的椭圆轨道，标注冬至、春分、夏至和秋分"></canvas>
-      <div class="orbit-readout">
-        <strong class="orbit-date" id="orbitDate">12月21日</strong>
-        <span class="orbit-season" id="orbitSeason">冬至 · 北半球</span>
-      </div>
-      <p class="orbit-note">轨道持续公转（1圈约 2 分钟），主图定格在冬至日；地轴指向保持不变。</p>
-    </section>
-  </main>
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = false;
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
 
-  <footer class="fineprint">
-    <span>示意图 · 地轴倾角 23.44° · 太阳高度与昼长为几何近似（昼长含 -0.833° 折射修正）</span>
-    <span>苏州 31.30°N / 120.62°E &nbsp;·&nbsp; 悉尼 33.87°S / 151.21°E</span>
-  </footer>
-</div>
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.left = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        document.body.appendChild(labelRenderer.domElement);
 
-<script>
-(() => {
-  'use strict';
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 1.0;
+        controls.enableZoom = true;
+        controls.maxPolarAngle = Math.PI / 2;
+        controls.target.set(4, 0, 0);
 
-  /* ============================================================
-     Constants & basic math
-     ============================================================ */
-  const DEG = Math.PI / 180;
-  const TAU = Math.PI * 2;
-  const EPS = 23.44 * DEG;
-  const TROPIC = 23.44;
+        // --- 灯光 ---
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
 
-  const CENTER_LAT = 0;
-  const CENTER_LON = 125 * DEG;
-  const SUBSOLAR_LAT = -EPS;
-  const SUBSOLAR_LON = 90 * DEG;
+        const sunLight = new THREE.PointLight(0xffeedd, 1.5, 0, 0);
+        sunLight.position.set(0, 0, 0);
+        scene.add(sunLight);
 
-  const SUZHOU = { lat: 31.30 * DEG, lon: 120.62 * DEG, name: '苏州', en: 'SUZHOU', color: '#ffb86b' };
-  const SYDNEY = { lat: -33.87 * DEG, lon: 151.21 * DEG, name: '悉尼', en: 'SYDNEY', color: '#5de0c2' };
+        const backLight = new THREE.DirectionalLight(0x445566, 0.3);
+        backLight.position.set(-5, 5, 10);
+        scene.add(backLight);
 
-  const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const smoothstep = (a, b, x) => {
-    const t = clamp((x - a) / (b - a), 0, 1);
-    return t * t * (3 - 2 * t);
-  };
-  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const norm3 = (v) => {
-    const l = Math.hypot(v[0], v[1], v[2]) || 1;
-    return [v[0] / l, v[1] / l, v[2] / l];
-  };
-  const sph = (lat, lon) => {
-    const c = Math.cos(lat);
-    return [c * Math.cos(lon), Math.sin(lat), c * Math.sin(lon)];
-  };
-  const hexToRgba = (hex, alpha) => {
-    const h = hex.replace('#', '');
-    const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
-    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
-  };
-  const roundRect = (ctx, x, y, w, h, r) => {
-    const rr = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + rr, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rr);
-    ctx.arcTo(x + w, y + h, x, y + h, rr);
-    ctx.arcTo(x, y + h, x, y, rr);
-    ctx.arcTo(x, y, x + w, y, rr);
-    ctx.closePath();
-  };
+        // --- 星空背景 ---
+        const starsGeometry = new THREE.BufferGeometry();
+        const starCount = 3000;
+        const starPositions = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount * 3; i += 3) {
+            const r = 150 + Math.random() * 100;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos((Math.random() * 2) - 1);
+            starPositions[i] = Math.sin(phi) * Math.cos(theta) * r;
+            starPositions[i+1] = Math.sin(phi) * Math.sin(theta) * r;
+            starPositions[i+2] = Math.cos(phi) * r;
+        }
+        starsGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.3, transparent: true });
+        const stars = new THREE.Points(starsGeometry, starsMaterial);
+        scene.add(stars);
 
-  /* ============================================================
-     Camera basis for the close-up orthographic globe
-     ============================================================ */
-  const CAM = (() => {
-    const cp = Math.cos(CENTER_LAT), sp = Math.sin(CENTER_LAT);
-    const cl = Math.cos(CENTER_LON), sl = Math.sin(CENTER_LON);
-    return {
-      e: [-sl, 0, cl],
-      u: [-sp * cl, cp, -sp * sl],
-      v: [cp * cl, sp, cp * sl]
-    };
-  })();
-  const SUN3 = sph(SUBSOLAR_LAT, SUBSOLAR_LON);
-  const HALF3 = norm3([SUN3[0] + CAM.v[0], SUN3[1] + CAM.v[1], SUN3[2] + CAM.v[2]]);
+        // --- 太阳 (位于原点) ---
+        const sunGeometry = new THREE.SphereGeometry(2.0, 64, 64);
+        const sunMaterial = new THREE.MeshStandardMaterial({
+            color: 0xffaa00,
+            emissive: 0xff6600,
+            roughness: 0.4,
+        });
+        const sun = new THREE.Mesh(sunGeometry, sunMaterial);
+        scene.add(sun);
 
-  /* ============================================================
-     Simplified world coastlines (lon, lat), deliberately schematic
-     ============================================================ */
-  const LAND = [
-    // Eurasia — a single sweep from Iberia around the Arctic and down East Asia.
-    [[-9.5,36.5],[-9,43],[-3,44],[-1,46],[-4,48],[0,49],[4,52],[7,54],[8,57],[10,59],[13,58],[18,57],[22,59],[26,60],[30,60],[32,63],[30,66],[25,68],[22,70],[28,71],[35,70],[42,68],[50,68],[60,70],[70,72],[80,74],[90,76],[100,77],[110,76],[120,74],[130,72],[140,71],[150,70],[160,69],[170,68],[180,66],[180,60],[170,60],[165,58],[160,55],[155,52],[150,48],[145,45],[142,43],[140,40],[135,38],[130,35],[128,34],[126,35],[125,37],[124,39],[122,40],[121,39],[119,39],[118,38],[119,37],[121,37],[122,36],[121,35],[120,34],[121,32],[122,31],[121,29],[122,27],[120,25],[118,24],[116,23],[113,22],[110,21],[108,18],[106,15],[108,12],[106,9],[104,7],[102,4],[100,6],[98,10],[97,16],[95,20],[92,22],[90,22],[88,21],[86,20],[84,19],[82,17],[80,15],[79,12],[77,8],[75,10],[74,15],[73,18],[72,21],[70,23],[68,24],[66,25],[64,25],[62,25],[60,25],[58,23],[57,20],[55,18],[53,16],[50,15],[48,13],[45,12],[43,13],[42,15],[40,18],[39,22],[38,24],[36,28],[35,32],[36,36],[30,41],[28,43],[25,40],[23,40],[20,42],[18,41],[16,40],[14,41],[12,45],[7,44],[3,43],[-1,37],[-6,36],[-9.5,36.5]],
-    // Africa
-    [[-17,15],[-17,21],[-10,27],[-6,36],[10,37],[20,32],[32,31],[35,23],[43,12],[51,12],[48,5],[41,-5],[40,-15],[35,-24],[32,-30],[25,-34],[18,-34],[12,-18],[9,-1],[5,5],[-8,4],[-13,8],[-17,15]],
-    // North America
-    [[-168,66],[-160,71],[-140,70],[-125,70],[-110,68],[-95,68],[-85,70],[-75,68],[-60,60],[-55,52],[-65,45],[-70,42],[-75,35],[-81,25],[-84,29],[-90,29],[-97,26],[-97,21],[-105,20],[-115,30],[-124,40],[-125,49],[-135,58],[-150,60],[-160,58],[-168,66]],
-    // South America
-    [[-81,8],[-75,11],[-60,11],[-50,5],[-35,-5],[-35,-10],[-40,-22],[-48,-28],[-58,-38],[-62,-42],[-65,-55],[-70,-55],[-75,-45],[-73,-35],[-70,-20],[-75,-5],[-81,8]],
-    // Australia — west, south, east and the Cape York peninsula.
-    [[113,-22],[114,-26],[113,-29],[115,-32],[118,-34],[120,-34],[122,-34],[124,-33],[126,-32],[129,-32],[132,-32],[135,-34],[138,-35],[140,-38],[143,-39],[146,-39],[149,-38],[151,-37],[153,-33],[153,-29],[152,-26],[150,-23],[148,-20],[146,-19],[144,-17],[142,-11],[141,-12],[139,-15],[137,-16],[135,-15],[133,-12],[131,-11],[129,-12],[127,-14],[124,-16],[122,-18],[119,-20],[116,-21],[113,-22]],
-    // Greenland
-    [[-52,60],[-45,60],[-20,70],[-18,77],[-30,83],[-55,82],[-70,77],[-62,68],[-52,60]],
-    // British Isles
-    [[-5,50],[-3,54],[-5,58],[-8,57],[-10,53],[-5,50]],
-    [[-10,52],[-6,52],[-6,55],[-10,55],[-10,52]],
-    // Iceland
-    [[-24,65],[-14,66],[-14,64],[-22,63],[-24,65]],
-    // Korea
-    [[126,38],[128,39],[129,37],[129,35],[127,34],[126,35],[125,37],[126,38]],
-    // Japan — a narrow island arc
-    [[130,31],[131,33],[133,34],[135,35],[137,37],[139,38],[141,41],[142,44],[145,44],[143,42],[141,39],[139,36],[137,34],[135,33],[132,33],[130,31]],
-    // Sakhalin
-    [[142,54],[143,50],[142,46],[141,48],[141,52],[142,54]],
-    // Taiwan
-    [[120,25],[122,25],[121,22],[120,23],[120,25]],
-    // Hainan
-    [[109,20],[111,20],[110,18],[109,19],[109,20]],
-    // Philippines
-    [[120,18],[122,16],[124,13],[125,8],[122,5],[121,10],[120,14],[120,18]],
-    // Sumatra
-    [[95,5],[98,4],[102,-2],[105,-6],[103,-6],[100,-3],[97,0],[95,2],[95,5]],
-    // Java
-    [[105,-6],[110,-7],[114,-8],[114,-9],[110,-8],[105,-7],[105,-6]],
-    // Borneo
-    [[109,2],[113,4],[117,4],[119,1],[118,-3],[114,-4],[110,-3],[109,0],[109,2]],
-    // Sulawesi
-    [[119,1],[121,1],[123,0],[125,1],[124,-2],[122,-5],[120,-5],[119,-2],[119,1]],
-    // New Guinea
-    [[131,-1],[134,-2],[138,-3],[141,-3],[144,-4],[147,-6],[150,-9],[147,-9],[144,-7],[141,-8],[138,-8],[134,-5],[131,-3],[131,-1]],
-    // New Zealand
-    [[172,-34],[175,-37],[178,-38],[176,-41],[174,-42],[172,-44],[170,-46],[166,-46],[168,-44],[170,-42],[172,-38],[172,-34]],
-    // Tasmania
-    [[145,-41],[148,-41],[148,-44],[145,-44],[145,-41]],
-    // Madagascar
-    [[43,-25],[47,-20],[50,-15],[49,-12],[46,-15],[44,-20],[43,-25]],
-    // Sri Lanka
-    [[80,9],[82,8],[81,6],[80,7],[80,9]],
-    // Cuba
-    [[-85,22],[-80,23],[-74,20],[-77,19],[-82,21],[-85,22]],
-    // Hispaniola
-    [[-74,20],[-68,19],[-69,18],[-74,18],[-74,20]]
-  ];
+        const sunGlowGeometry = new THREE.SphereGeometry(2.2, 32, 32);
+        const sunGlowMaterial = new THREE.MeshBasicMaterial({
+            color: 0xff8800,
+            transparent: true,
+            opacity: 0.2
+        });
+        const sunGlow = new THREE.Mesh(sunGlowGeometry, sunGlowMaterial);
+        scene.add(sunGlow);
 
-  // A wavy Antarctic coastline, closed across the south pole.
-  (() => {
-    const ring = [];
-    for (let lon = -180; lon <= 180; lon += 6) {
-      const lat = -66 - 3.4 * Math.sin(lon * DEG * 2.7 + 0.8) - 1.8 * Math.cos(lon * DEG * 5.1);
-      ring.push([lon, lat]);
-    }
-    ring.push([180, -90], [-180, -90]);
-    LAND.push(ring);
-  })();
+        // 太阳光晕粒子
+        const sunGlowParticlesGeo = new THREE.BufferGeometry();
+        const glowCount = 800;
+        const glowPositions = new Float32Array(glowCount * 3);
+        for (let i = 0; i < glowCount * 3; i += 3) {
+            const r = 2.2 + Math.random() * 1.0;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos((Math.random() * 2) - 1);
+            glowPositions[i] = Math.sin(phi) * Math.cos(theta) * r;
+            glowPositions[i+1] = Math.sin(phi) * Math.sin(theta) * r;
+            glowPositions[i+2] = Math.cos(phi) * r;
+        }
+        sunGlowParticlesGeo.setAttribute('position', new THREE.BufferAttribute(glowPositions, 3));
+        const sunGlowParticlesMat = new THREE.PointsMaterial({ color: 0xffaa33, size: 0.08, transparent: true, blending: THREE.AdditiveBlending });
+        const sunGlowParticles = new THREE.Points(sunGlowParticlesGeo, sunGlowParticlesMat);
+        scene.add(sunGlowParticles);
 
-  /* ============================================================
-     Texture generation
-     ============================================================ */
-  const TEX_W = 1024;
-  const TEX_H = 512;
-  let textureData = null;
-  let landMask = null;
+        // --- 地球 ---
+        const earthRadius = 3.0;
+        const earthGroup = new THREE.Group();
+        earthGroup.position.set(8, 0, 0);
 
-  function lonLatToXY(lon, lat, w, h) {
-    return [((lon + 180) / 360) * w, ((90 - lat) / 180) * h];
-  }
+        // 地轴倾斜：北极指向 (0.9, 0.4, 0) 方向，使得南极偏向太阳（地球在X正方向，太阳在原点）
+        const northPoleDir = new THREE.Vector3(0.9, 0.4, 0).normalize();
+        const tiltQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), northPoleDir);
+        // 绕Y轴旋转，让东半球（苏州、悉尼）大致朝向相机
+        const yRotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -1.8);
+        earthGroup.quaternion.copy(yRotation).multiply(tiltQuaternion);
 
-  function smoothClosed(pts, iterations = 1) {
-    let out = pts;
-    for (let k = 0; k < iterations; k++) {
-      const next = [];
-      for (let i = 0, n = out.length; i < n; i++) {
-        const a = out[i];
-        const b = out[(i + 1) % n];
-        next.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
-        next.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
-      }
-      out = next;
-    }
-    return out;
-  }
+        // 地球网格
+        const earthGeometry = new THREE.SphereGeometry(earthRadius, 64, 64);
+        
+        // 使用高分辨率纹理，确保地球清晰渲染
+        const textureLoader = new THREE.TextureLoader();
+        // 使用更清晰的带大气层的地球纹理（包含大洲轮廓）
+        const earthMap = textureLoader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
+        const earthSpecularMap = textureLoader.load('https://threejs.org/examples/textures/planets/earth_specular_2048.jpg');
+        const earthNormalMap = textureLoader.load('https://threejs.org/examples/textures/planets/earth_normal_2048.jpg');
+        const cloudMap = textureLoader.load('https://threejs.org/examples/textures/planets/earth_clouds_1024.png');
+        
+        const earthMaterial = new THREE.MeshPhongMaterial({
+            map: earthMap,
+            specularMap: earthSpecularMap,
+            specular: new THREE.Color(0x333333),
+            shininess: 10,
+            normalMap: earthNormalMap,
+            normalScale: new THREE.Vector2(0.8, 0.8),
+        });
+        
+        const earthMesh = new THREE.Mesh(earthGeometry, earthMaterial);
+        earthGroup.add(earthMesh);
 
-  function pathRing(ctx, ring, w, h) {
-    let pts = ring.map(([lon, lat]) => lonLatToXY(lon, lat, w, h));
-    if (pts.length >= 3) pts = smoothClosed(pts, 1);
-    ctx.beginPath();
-    if (!pts.length) return;
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-    ctx.closePath();
-  }
+        // 云层
+        const cloudGeometry = new THREE.SphereGeometry(earthRadius * 1.01, 64, 64);
+        const cloudMaterial = new THREE.MeshPhongMaterial({
+            map: cloudMap,
+            transparent: true,
+            opacity: 0.3,
+            blending: THREE.AdditiveBlending,
+            side: THREE.DoubleSide
+        });
+        const cloudMesh = new THREE.Mesh(cloudGeometry, cloudMaterial);
+        earthGroup.add(cloudMesh);
 
-  function buildWorldTexture() {
-    const map = document.createElement('canvas');
-    map.width = TEX_W;
-    map.height = TEX_H;
-    const mctx = map.getContext('2d', { willReadFrequently: true });
+        // 大气层光晕
+        const atmosphereGeometry = new THREE.SphereGeometry(earthRadius * 1.02, 64, 64);
+        const atmosphereMaterial = new THREE.MeshPhongMaterial({
+            color: 0x88aaff,
+            transparent: true,
+            opacity: 0.1,
+            side: THREE.BackSide
+        });
+        const atmosphereMesh = new THREE.Mesh(atmosphereGeometry, atmosphereMaterial);
+        earthGroup.add(atmosphereMesh);
 
-    // --- ocean base ---
-    const ocean = mctx.createLinearGradient(0, 0, 0, TEX_H);
-    ocean.addColorStop(0, '#081a2b');
-    ocean.addColorStop(0.18, '#0a2843');
-    ocean.addColorStop(0.47, '#0d3558');
-    ocean.addColorStop(0.53, '#0d3354');
-    ocean.addColorStop(0.8, '#09233d');
-    ocean.addColorStop(1, '#07182a');
-    mctx.fillStyle = ocean;
-    mctx.fillRect(0, 0, TEX_W, TEX_H);
+        scene.add(earthGroup);
 
-    let seed = 9377;
-    const rand = () => {
-      seed |= 0;
-      seed = (seed + 0x6D2B79F5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-
-    // subtle ocean currents / depth variation
-    mctx.save();
-    mctx.globalCompositeOperation = 'screen';
-    for (let i = 0; i < 55; i++) {
-      const x = rand() * TEX_W;
-      const y = rand() * TEX_H;
-      const rx = 35 + rand() * 120;
-      const ry = 10 + rand() * 42;
-      const g = mctx.createRadialGradient(x, y, 0, x, y, rx);
-      g.addColorStop(0, `rgba(40,105,150,${0.018 + rand() * 0.025})`);
-      g.addColorStop(1, 'rgba(40,105,150,0)');
-      mctx.save();
-      mctx.translate(x, y);
-      mctx.rotate(rand() * Math.PI);
-      mctx.scale(1, ry / rx);
-      mctx.translate(-x, -y);
-      mctx.fillStyle = g;
-      mctx.beginPath();
-      mctx.arc(x, y, rx, 0, TAU);
-      mctx.fill();
-      mctx.restore();
-    }
-    mctx.restore();
-
-    // --- land layer ---
-    const land = document.createElement('canvas');
-    land.width = TEX_W;
-    land.height = TEX_H;
-    const lctx = land.getContext('2d', { willReadFrequently: true });
-
-    lctx.fillStyle = '#47785a';
-    for (const ring of LAND) {
-      lctx.beginPath();
-      pathRing(lctx, ring, TEX_W, TEX_H);
-      lctx.fill();
-    }
-
-    // terrain washes, clipped to land by source-atop
-    lctx.save();
-    lctx.globalCompositeOperation = 'source-atop';
-    const wash = (lon, lat, radius, color, alpha, ryFactor = 0.7) => {
-      const p = lonLatToXY(lon, lat, TEX_W, TEX_H);
-      const r = (radius / 360) * TEX_W;
-      const g = lctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
-      g.addColorStop(0, hexToRgba(color, alpha));
-      g.addColorStop(0.58, hexToRgba(color, alpha * 0.48));
-      g.addColorStop(1, hexToRgba(color, 0));
-      lctx.save();
-      lctx.translate(p[0], p[1]);
-      lctx.scale(1, ryFactor);
-      lctx.translate(-p[0], -p[1]);
-      lctx.fillStyle = g;
-      lctx.beginPath();
-      lctx.arc(p[0], p[1], r, 0, TAU);
-      lctx.fill();
-      lctx.restore();
-    };
-
-    wash(15, 22, 34, '#c9a26b', 0.62);       // Sahara
-    wash(45, 23, 13, '#c89f65', 0.52);       // Arabia
-    wash(72, 27, 12, '#b89a6d', 0.40);       // Thar / Iran
-    wash(83, 41, 22, '#ab8c62', 0.36);       // Central Asia
-    wash(106, 42, 15, '#b39a73', 0.32);      // Gobi
-    wash(133, -25, 19, '#b8754e', 0.62);     // Australian interior
-    wash(-60, -5, 19, '#2f6b47', 0.52);      // Amazon
-    wash(22, 0, 13, '#356b47', 0.44);        // Congo
-    wash(90, 62, 34, '#486e56', 0.40);       // Siberian taiga
-    wash(88, 33, 11, '#a28766', 0.44);       // Tibetan plateau
-    wash(78, 21, 12, '#5f7b4b', 0.42);       // India
-    wash(105, 15, 11, '#3d7354', 0.42);      // Indochina
-    wash(-70, -20, 7, '#9d8565', 0.36, 2.2); // Andes
-
-    // fine terrain grain
-    for (let i = 0; i < 1400; i++) {
-      const x = rand() * TEX_W;
-      const y = rand() * TEX_H;
-      const light = rand() > 0.5;
-      lctx.fillStyle = light ? 'rgba(213,229,193,.045)' : 'rgba(20,47,36,.055)';
-      lctx.fillRect(x, y, 1.1, 1.1);
-    }
-    lctx.restore();
-
-    // coastline
-    lctx.strokeStyle = 'rgba(190,236,212,.34)';
-    lctx.lineWidth = 1.15;
-    for (const ring of LAND) {
-      lctx.beginPath();
-      pathRing(lctx, ring, TEX_W, TEX_H);
-      lctx.stroke();
-    }
-
-    // place land on ocean map
-    mctx.drawImage(land, 0, 0);
-
-    // polar ice / snow
-    const drawIce = (ring, alpha) => {
-      mctx.save();
-      mctx.beginPath();
-      pathRing(mctx, ring, TEX_W, TEX_H);
-      mctx.fillStyle = `rgba(168,206,222,${alpha})`;
-      mctx.fill();
-      mctx.restore();
-    };
-    const arctic = [];
-    for (let lon = -180; lon <= 180; lon += 7) {
-      arctic.push([lon, 73 + 3.8 * Math.sin(lon * DEG * 3.1) + 1.7 * Math.sin(lon * DEG * 7.3)]);
-    }
-    arctic.push([180, 90], [-180, 90]);
-    drawIce(arctic, 0.60);
-
-    const antarctic = [];
-    for (let lon = -180; lon <= 180; lon += 7) {
-      antarctic.push([lon, -67 - 3.2 * Math.sin(lon * DEG * 2.4 + 1.2) - 1.4 * Math.cos(lon * DEG * 5.7)]);
-    }
-    antarctic.push([180, -90], [-180, -90]);
-    drawIce(antarctic, 0.48);
-
-    // faint cloud wisps
-    mctx.save();
-    mctx.globalCompositeOperation = 'source-over';
-    for (let i = 0; i < 22; i++) {
-      const x = rand() * TEX_W;
-      const y = 50 + rand() * (TEX_H - 100);
-      const rx = 28 + rand() * 95;
-      const ry = 7 + rand() * 22;
-      const g = mctx.createRadialGradient(x, y, 0, x, y, rx);
-      g.addColorStop(0, `rgba(225,240,248,${0.035 + rand() * 0.035})`);
-      g.addColorStop(1, 'rgba(225,240,248,0)');
-      mctx.save();
-      mctx.translate(x, y);
-      mctx.rotate(rand() * Math.PI);
-      mctx.scale(1, ry / rx);
-      mctx.translate(-x, -y);
-      mctx.fillStyle = g;
-      mctx.beginPath();
-      mctx.arc(x, y, rx, 0, TAU);
-      mctx.fill();
-      mctx.restore();
-    }
-    mctx.restore();
-
-    // extract pixels
-    const img = mctx.getImageData(0, 0, TEX_W, TEX_H);
-    textureData = img.data;
-
-    const limg = lctx.getImageData(0, 0, TEX_W, TEX_H);
-    const ld = limg.data;
-    landMask = new Uint8Array(TEX_W * TEX_H);
-    for (let i = 0, n = TEX_W * TEX_H; i < n; i++) {
-      landMask[i] = ld[i * 4 + 3];
-    }
-  }
-
-  /* ============================================================
-     Scene state & DOM
-     ============================================================ */
-  const scene = document.getElementById('scene');
-  const ctx = scene.getContext('2d');
-  const visual = document.getElementById('visual');
-  const globeCanvas = document.createElement('canvas');
-  const globeCtx = globeCanvas.getContext('2d');
-
-  let W = 0, H = 0, DPR = 1;
-  let R = 200, CX = 0, CY = 0;
-  let sunX = 0, sunY = 0, sunR = 30;
-  let globeReady = false;
-  let globeSize = 560;
-  let globeDirty = false;
-  let globeQuality = 'high';
-  let stars = [];
-
-  // Longitude spin applied to the Earth's surface, measured in radians.
-  // The camera and sunlight stay fixed; dragging rotates the globe beneath them.
-  let spin = 0;
-  const dragState = {
-    active: false,
-    pointerId: null,
-    lastX: 0,
-    moved: false
-  };
-
-  const state = {
-    angle: 0,
-    playing: true,
-    hold: 4.2,
-    last: performance.now(),
-    lastFrame: 0
-  };
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion) {
-    state.playing = false;
-  }
-
-  /* ============================================================
-     Scene sizing
-     ============================================================ */
-  function layoutScene() {
-    const compact = W < 620;
-    const edgeRoom = compact ? 22 : 68;
-    R = Math.min(W * 0.285, H * 0.335, 294);
-    CX = W * (compact ? 0.585 : 0.60);
-    CY = H * (compact ? 0.475 : 0.475);
-
-    // Keep the disk (and the right-hand labels) inside the canvas.
-    R = Math.min(R, W - CX - edgeRoom, CX - 18);
-    R = Math.max(94, R);
-
-    sunR = Math.max(15, R * 0.165);
-    sunX = Math.max(sunR + 14, CX - R * 1.49);
-    sunY = CY + R * 0.44;
-  }
-
-  function makeStars() {
-    let seed = 2317 + Math.round(W * 3 + H * 5);
-    const rand = () => {
-      seed |= 0;
-      seed = (seed + 0x6D2B79F5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-    const count = clamp(Math.round((W * H) / 6100), 65, 190);
-    stars = [];
-    for (let i = 0; i < count; i++) {
-      stars.push({
-        x: rand() * W,
-        y: rand() * H,
-        r: 0.35 + Math.pow(rand(), 2.3) * 1.35,
-        a: 0.18 + rand() * 0.72,
-        phase: rand() * TAU,
-        speed: 0.35 + rand() * 1.25,
-        warm: rand() > 0.84
-      });
-    }
-  }
-
-  /* ============================================================
-     Globe raster
-     ============================================================ */
-  function renderGlobe(quality = 'high') {
-    if (!textureData) return;
-    globeSize = quality === 'drag'
-      ? Math.round(clamp(R * 2.2, 480, 640))
-      : Math.round(clamp(R * 3.4, 560, 1080));
-    if (globeCanvas.width !== globeSize || globeCanvas.height !== globeSize) {
-      globeCanvas.width = globeSize;
-      globeCanvas.height = globeSize;
-    }
-    const img = globeCtx.createImageData(globeSize, globeSize);
-    const data = img.data;
-
-    const half = globeSize / 2;
-    const inv = 1 / half;
-    const e = CAM.e, u = CAM.u, v = CAM.v;
-    const s0 = SUN3[0], s1 = SUN3[1], s2 = SUN3[2];
-    const h0 = HALF3[0], h1 = HALF3[1], h2 = HALF3[2];
-
-    for (let py = 0; py < globeSize; py++) {
-      const y = 1 - (py + 0.5) * inv;
-      for (let px = 0; px < globeSize; px++) {
-        const x = (px + 0.5) * inv - 1;
-        const r2 = x * x + y * y;
-        if (r2 >= 1) continue;
-
-        const z = Math.sqrt(1 - r2);
-        const nx = x * e[0] + y * u[0] + z * v[0];
-        const ny = x * e[1] + y * u[1] + z * v[1];
-        const nz = x * e[2] + y * u[2] + z * v[2];
-
-        const lat = Math.asin(clamp(ny, -1, 1));
-        // Camera-space longitude minus spin gives the geographic longitude
-        // currently facing the viewer.
-        const lon = Math.atan2(nz, nx);
-        let tx = (((lon - spin) + Math.PI) / TAU * TEX_W) | 0;
-        tx = ((tx % TEX_W) + TEX_W) % TEX_W;
-        let ty = ((Math.PI / 2 - lat) / Math.PI * TEX_H) | 0;
-        if (ty < 0) ty = 0;
-        if (ty >= TEX_H) ty = TEX_H - 1;
-        const ti = (ty * TEX_W + tx) * 4;
-
-        const tr = textureData[ti];
-        const tg = textureData[ti + 1];
-        const tb = textureData[ti + 2];
-
-        const ndl = nx * s0 + ny * s1 + nz * s2;
-        const day = smoothstep(-0.095, 0.12, ndl);
-        const diff = Math.max(0, ndl);
-        const light = 0.25 + 1.02 * Math.pow(diff, 0.88);
-        const night = 0.072;
-
-        let rr = tr * (light * day + night * (1 - day));
-        let gg = tg * (light * day + night * (1 - day));
-        let bb = tb * (light * day + night * (1 - day));
-
-        // blue-black night airglow
-        rr += 2.5 * (1 - day);
-        gg += 7 * (1 - day);
-        bb += 17 * (1 - day);
-
-        // atmosphere hugging the limb
-        const rim = Math.pow(1 - z, 2.7);
-        rr += 18 * rim;
-        gg += 46 * rim;
-        bb += 84 * rim;
-
-        // warm twilight band
-        const tw = Math.exp(-Math.pow((ndl - 0.018) / 0.095, 2));
-        rr += 37 * tw;
-        gg += 18 * tw;
-        bb += 4 * tw;
-
-        // ocean specular glint
-        if (landMask[ty * TEX_W + tx] < 110) {
-          const nh = nx * h0 + ny * h1 + nz * h2;
-          if (nh > 0) {
-            const spec = Math.pow(nh, 128) * 38 * day;
-            rr += spec;
-            gg += spec * 0.9;
-            bb += spec * 0.7;
-          }
+        // --- 城市标记 ---
+        function latLonToPosition(lat, lon, radius) {
+            const phi = lat * Math.PI / 180;
+            const theta = lon * Math.PI / 180;
+            const x = radius * Math.cos(phi) * Math.cos(theta);
+            const y = radius * Math.sin(phi);
+            const z = radius * Math.cos(phi) * Math.sin(theta);
+            return new THREE.Vector3(x, y, z);
         }
 
-        const edge = Math.min(1, (1 - r2) * globeSize * 0.30);
-        const idx = (py * globeSize + px) * 4;
-        data[idx] = rr > 255 ? 255 : rr;
-        data[idx + 1] = gg > 255 ? 255 : gg;
-        data[idx + 2] = bb > 255 ? 255 : bb;
-        data[idx + 3] = 255 * edge;
-      }
-    }
+        // 苏州: 北纬31.3, 东经120.6
+        const suzhouPos = latLonToPosition(31.3, 120.6, earthRadius * 1.01);
+        // 悉尼: 南纬33.9, 东经151.2
+        const sydneyPos = latLonToPosition(-33.9, 151.2, earthRadius * 1.01);
 
-    globeCtx.putImageData(img, 0, 0);
-    globeReady = true;
-  }
-
-  /* ============================================================
-     Projection helpers
-     ============================================================ */
-  function project(lat, lon) {
-    const c = Math.cos(lat);
-    const x = c * Math.cos(lon);
-    const y = Math.sin(lat);
-    const z = c * Math.sin(lon);
-    const sx = x * CAM.e[0] + y * CAM.e[1] + z * CAM.e[2];
-    const sy = x * CAM.u[0] + y * CAM.u[1] + z * CAM.u[2];
-    const sz = x * CAM.v[0] + y * CAM.v[1] + z * CAM.v[2];
-    return {
-      x: CX + sx * R,
-      y: CY - sy * R,
-      visible: sz > 0.0001,
-      depth: sz
-    };
-  }
-
-  function geoProject(lat, lon) {
-    return project(lat, lon + spin);
-  }
-
-  function normalizeSpin() {
-    spin = ((spin + Math.PI) % TAU + TAU) % TAU - Math.PI;
-  }
-
-  function requestGlobeRender(quality = 'high') {
-    globeQuality = quality;
-    globeDirty = true;
-  }
-
-  function rayCircleEnd(sx, sy, dx, dy, cx, cy, radius) {
-    const ox = sx - cx, oy = sy - cy;
-    const b = ox * dx + oy * dy;
-    const c = ox * ox + oy * oy - radius * radius;
-    const disc = b * b - c;
-    if (disc < 0) return null;
-    const t = -b - Math.sqrt(disc);
-    if (t < 0) return null;
-    return { x: sx + dx * t, y: sy + dy * t };
-  }
-
-  /* ============================================================
-     Scene drawing
-     ============================================================ */
-  function drawNebula() {
-    ctx.save();
-    const g = ctx.createRadialGradient(W * 0.64, H * 0.43, 0, W * 0.64, H * 0.43, Math.max(W, H) * 0.72);
-    g.addColorStop(0, 'rgba(18,48,78,.22)');
-    g.addColorStop(0.52, 'rgba(12,30,52,.08)');
-    g.addColorStop(1, 'rgba(4,8,15,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.translate(W * 0.52, H * 0.47);
-    ctx.rotate(-0.58);
-    const band = ctx.createLinearGradient(-W, 0, W, 0);
-    band.addColorStop(0, 'rgba(80,120,170,0)');
-    band.addColorStop(0.42, 'rgba(80,120,170,.035)');
-    band.addColorStop(0.58, 'rgba(150,170,190,.028)');
-    band.addColorStop(1, 'rgba(80,120,170,0)');
-    ctx.fillStyle = band;
-    ctx.fillRect(-W, -H * 0.22, W * 2, H * 0.44);
-    ctx.restore();
-  }
-
-  function drawStars(t) {
-    ctx.save();
-    for (const s of stars) {
-      const twinkle = reduceMotion ? 1 : 0.66 + 0.34 * Math.sin(t * s.speed + s.phase);
-      ctx.globalAlpha = s.a * twinkle;
-      ctx.fillStyle = s.warm ? '#ffd9a0' : '#dbeaff';
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, TAU);
-      ctx.fill();
-      if (s.r > 1.25) {
-        ctx.globalAlpha = s.a * twinkle * 0.36;
-        ctx.strokeStyle = s.warm ? '#ffd9a0' : '#dbeaff';
-        ctx.lineWidth = 0.6;
-        ctx.beginPath();
-        ctx.moveTo(s.x - s.r * 4, s.y);
-        ctx.lineTo(s.x + s.r * 4, s.y);
-        ctx.moveTo(s.x, s.y - s.r * 4);
-        ctx.lineTo(s.x, s.y + s.r * 4);
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
-  }
-
-  function drawSunGlow(t) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR * 4.6);
-    g.addColorStop(0, 'rgba(255,242,208,.80)');
-    g.addColorStop(0.12, 'rgba(255,214,139,.52)');
-    g.addColorStop(0.34, 'rgba(255,165,82,.16)');
-    g.addColorStop(0.68, 'rgba(255,135,54,.045)');
-    g.addColorStop(1, 'rgba(255,120,40,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sunR * 4.6, 0, TAU);
-    ctx.fill();
-
-    ctx.translate(sunX, sunY);
-    ctx.rotate(reduceMotion ? 0 : t * 0.018);
-    for (let i = 0; i < 28; i++) {
-      const a = (i / 28) * TAU;
-      const len = sunR * (1.12 + 0.18 * Math.sin(i * 2.31) + 0.10 * Math.sin(i * 4.7));
-      ctx.strokeStyle = `rgba(255,208,126,${0.10 + 0.12 * (0.5 + 0.5 * Math.sin(i * 1.9 + t * 0.35))})`;
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * sunR * 1.03, Math.sin(a) * sunR * 1.03);
-      ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawLightCone() {
-    const sub = project(SUBSOLAR_LAT, SUBSOLAR_LON);
-    const dx0 = sub.x - sunX;
-    const dy0 = sub.y - sunY;
-    const len0 = Math.hypot(dx0, dy0) || 1;
-    const dx = dx0 / len0;
-    const dy = dy0 / len0;
-    const px = -dy;
-    const py = dx;
-    const off = R * 0.58;
-    const a = rayCircleEnd(sunX + dx * sunR * 0.8 - px * off, sunY + dy * sunR * 0.8 - py * off, dx, dy, CX, CY, R * 0.997);
-    const b = rayCircleEnd(sunX + dx * sunR * 0.8 + px * off, sunY + dy * sunR * 0.8 + py * off, dx, dy, CX, CY, R * 0.997);
-    if (!a || !b) return;
-
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createLinearGradient(sunX, sunY, (a.x + b.x) / 2, (a.y + b.y) / 2);
-    g.addColorStop(0, 'rgba(255,203,118,.085)');
-    g.addColorStop(0.48, 'rgba(255,214,145,.042)');
-    g.addColorStop(1, 'rgba(255,235,190,.012)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(sunX, sunY);
-    ctx.lineTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawSunRays(t) {
-    const sub = project(SUBSOLAR_LAT, SUBSOLAR_LON);
-    const dx0 = sub.x - sunX;
-    const dy0 = sub.y - sunY;
-    const len0 = Math.hypot(dx0, dy0) || 1;
-    const dx = dx0 / len0;
-    const dy = dy0 / len0;
-    const px = -dy;
-    const py = dx;
-
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.lineCap = 'round';
-
-    for (let i = -5; i <= 5; i++) {
-      const off = i * R * 0.118;
-      const sx = sunX + dx * sunR * 0.82 + px * off;
-      const sy = sunY + dy * sunR * 0.82 + py * off;
-      const end = rayCircleEnd(sx, sy, dx, dy, CX, CY, R * 0.997);
-      if (!end) continue;
-
-      const grad = ctx.createLinearGradient(sx, sy, end.x, end.y);
-      const alpha = 0.24 + 0.17 * (1 - Math.abs(i) / 6);
-      grad.addColorStop(0, 'rgba(255,211,137,0)');
-      grad.addColorStop(0.18, `rgba(255,213,143,${alpha * 0.48})`);
-      grad.addColorStop(0.72, `rgba(255,222,165,${alpha})`);
-      grad.addColorStop(1, `rgba(255,236,197,${alpha * 0.98})`);
-
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = i === 0 ? 1.8 : 1.0;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(end.x, end.y);
-      ctx.stroke();
-
-      // small direction chevrons
-      const frac = 0.53 + (i % 2) * 0.08;
-      const ax = sx + (end.x - sx) * frac;
-      const ay = sy + (end.y - sy) * frac;
-      const size = i === 0 ? 4.6 : 3.1;
-      ctx.strokeStyle = `rgba(255,222,164,${0.32 + 0.16 * (1 - Math.abs(i) / 6)})`;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(ax - dx * size + px * size * 0.7, ay - dy * size + py * size * 0.7);
-      ctx.lineTo(ax, ay);
-      ctx.lineTo(ax - dx * size - px * size * 0.7, ay - dy * size - py * size * 0.7);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawGlobe() {
-    if (!globeReady) return;
-
-    // outer atmosphere
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    const glow = ctx.createRadialGradient(CX, CY, R * 0.94, CX, CY, R * 1.18);
-    glow.addColorStop(0, 'rgba(84,166,236,.19)');
-    glow.addColorStop(0.45, 'rgba(70,145,220,.08)');
-    glow.addColorStop(1, 'rgba(60,130,210,0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(CX, CY, R * 1.18, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(globeCanvas, CX - R, CY - R, R * 2, R * 2);
-    ctx.restore();
-
-    // thin atmospheric rim
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    ctx.strokeStyle = 'rgba(141,209,255,.25)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(CX, CY, R + 0.4, 0, TAU);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawParallel(latDeg, style) {
-    const lat = latDeg * DEG;
-    ctx.beginPath();
-    let drawing = false;
-    for (let lon = 0; lon <= 360; lon += 1.6) {
-      const p = project(lat, lon * DEG);
-      if (p.visible) {
-        if (!drawing) {
-          ctx.moveTo(p.x, p.y);
-          drawing = true;
-        } else {
-          ctx.lineTo(p.x, p.y);
+        function createCityLabel(text, className, position) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            div.className = `city-tag ${className}`;
+            const label = new CSS2DObject(div);
+            label.position.copy(position);
+            return label;
         }
-      } else {
-        drawing = false;
-      }
-    }
-    ctx.strokeStyle = style.color;
-    ctx.lineWidth = style.width || 0.8;
-    ctx.setLineDash(style.dash || []);
-    if (style.shadow) {
-      ctx.shadowBlur = 7;
-      ctx.shadowColor = style.shadow;
-    } else {
-      ctx.shadowBlur = 0;
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.shadowBlur = 0;
-  }
 
-  function drawMeridian(lonDeg, style) {
-    const lon = lonDeg * DEG;
-    ctx.beginPath();
-    let drawing = false;
-    for (let lat = -86; lat <= 86; lat += 1.6) {
-      const p = project(lat * DEG, lon);
-      if (p.visible) {
-        if (!drawing) {
-          ctx.moveTo(p.x, p.y);
-          drawing = true;
-        } else {
-          ctx.lineTo(p.x, p.y);
+        const suzhouLabel = createCityLabel('苏州', 'suzhou', suzhouPos);
+        earthGroup.add(suzhouLabel);
+
+        const sydneyLabel = createCityLabel('悉尼', 'sydney', sydneyPos);
+        earthGroup.add(sydneyLabel);
+
+        function addMarker(position, color) {
+            const markerGeo = new THREE.SphereGeometry(0.08, 8, 8);
+            const markerMat = new THREE.MeshBasicMaterial({ color: color });
+            const marker = new THREE.Mesh(markerGeo, markerMat);
+            marker.position.copy(position);
+            earthGroup.add(marker);
         }
-      } else {
-        drawing = false;
-      }
-    }
-    ctx.strokeStyle = style.color;
-    ctx.lineWidth = style.width || 0.75;
-    ctx.setLineDash(style.dash || []);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  function drawGraticule() {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(CX, CY, R - 0.8, 0, TAU);
-    ctx.clip();
-
-    const grid = { color: 'rgba(205,235,255,.075)', width: 0.65 };
-    for (const lat of [-75, -60, -45, -30, -15, 0, 15, 30, 45, 60, 75]) {
-      if (lat === 0) continue;
-      drawParallel(lat, grid);
-    }
-    const spinDeg = spin * 180 / Math.PI;
-    for (let lon = 0; lon < 360; lon += 30) {
-      drawMeridian(lon + spinDeg, grid);
-    }
-
-    // equator
-    drawParallel(0, { color: 'rgba(255,255,255,.40)', width: 1.0 });
-
-    // tropics
-    drawParallel(TROPIC, {
-      color: 'rgba(124,184,255,.90)',
-      width: 1.15,
-      dash: [4.2, 4.8],
-      shadow: 'rgba(94,164,255,.55)'
-    });
-    drawParallel(-TROPIC, {
-      color: 'rgba(244,196,106,.96)',
-      width: 1.2,
-      dash: [4.2, 4.8],
-      shadow: 'rgba(244,196,106,.65)'
-    });
-
-    ctx.restore();
-  }
-
-  function drawGeoLabel(lat, lon, text, size = 9) {
-    const p = geoProject(lat, lon);
-    if (!p.visible || p.depth < 0.22) return;
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(224,238,226,.27)';
-    ctx.font = `500 ${size}px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif`;
-    ctx.letterSpacing = '0.16em';
-    ctx.shadowBlur = 8;
-    ctx.shadowColor = 'rgba(0,0,0,.55)';
-    ctx.fillText(text, p.x, p.y);
-    ctx.restore();
-  }
-
-  function drawAxis() {
-    ctx.save();
-    const top = CY - R * 1.075;
-    const bottom = CY + R * 1.075;
-
-    ctx.strokeStyle = 'rgba(220,236,255,.14)';
-    ctx.lineWidth = 0.8;
-    ctx.setLineDash([2, 6]);
-    ctx.beginPath();
-    ctx.moveTo(CX, top);
-    ctx.lineTo(CX, bottom);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // north arrow
-    ctx.fillStyle = 'rgba(220,236,255,.28)';
-    ctx.beginPath();
-    ctx.moveTo(CX, top - 4);
-    ctx.lineTo(CX - 3, top + 3);
-    ctx.lineTo(CX + 3, top + 3);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.font = '500 8px "Inter", "PingFang SC", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(196,214,235,.45)';
-    ctx.fillText('N', CX, top - 13);
-    ctx.fillStyle = 'rgba(196,214,235,.28)';
-    ctx.fillText('S', CX, bottom + 13);
-    ctx.restore();
-  }
-
-  function drawSubsolar(t) {
-    const p = project(SUBSOLAR_LAT, SUBSOLAR_LON);
-    if (!p.visible) return;
-
-    const pulse = reduceMotion ? 0.5 : (Math.sin(t * 2.1) + 1) / 2;
-    ctx.save();
-
-    ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 31);
-    g.addColorStop(0, 'rgba(255,239,193,.42)');
-    g.addColorStop(0.35, 'rgba(255,205,113,.16)');
-    g.addColorStop(1, 'rgba(255,190,92,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 31, 0, TAU);
-    ctx.fill();
-
-    ctx.strokeStyle = `rgba(255,226,162,${0.46 + 0.23 * pulse})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 6.5 + pulse * 2.6, 0, TAU);
-    ctx.stroke();
-
-    ctx.fillStyle = 'rgba(255,243,211,.98)';
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 2.2, 0, TAU);
-    ctx.fill();
-
-    // small sun cross
-    ctx.strokeStyle = 'rgba(255,221,151,.58)';
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.moveTo(p.x - 12, p.y);
-    ctx.lineTo(p.x - 8, p.y);
-    ctx.moveTo(p.x + 8, p.y);
-    ctx.lineTo(p.x + 12, p.y);
-    ctx.moveTo(p.x, p.y - 12);
-    ctx.lineTo(p.x, p.y - 8);
-    ctx.moveTo(p.x, p.y + 8);
-    ctx.lineTo(p.x, p.y + 12);
-    ctx.stroke();
-
-    const compact = W < 620;
-    ctx.font = `600 ${compact ? 8.5 : 9.5}px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif`;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(255,231,177,.92)';
-    ctx.shadowBlur = 9;
-    ctx.shadowColor = 'rgba(0,0,0,.85)';
-    ctx.fillText('太阳直射点', p.x + 15, p.y - 5);
-    ctx.font = `400 ${compact ? 7.5 : 8.5}px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif`;
-    ctx.fillStyle = 'rgba(255,209,128,.68)';
-    ctx.fillText('23.44°S', p.x + 15, p.y + 7);
-    ctx.restore();
-  }
-
-  function drawCityPin(city, t, compact) {
-    const p = geoProject(city.lat, city.lon);
-    if (!p.visible) return;
-
-    const pulse = reduceMotion ? 0.35 : (Math.sin(t * 1.9 + (city === SUZHOU ? 0 : 1.7)) + 1) / 2;
-    ctx.save();
-
-    ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 30);
-    g.addColorStop(0, hexToRgba(city.color, 0.32));
-    g.addColorStop(0.35, hexToRgba(city.color, 0.13));
-    g.addColorStop(1, hexToRgba(city.color, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 30, 0, TAU);
-    ctx.fill();
-
-    ctx.strokeStyle = hexToRgba(city.color, 0.36 * (1 - pulse) + 0.08);
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 6 + pulse * 10, 0, TAU);
-    ctx.stroke();
-
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#f9f7ef';
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 2.7, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = hexToRgba(city.color, 0.95);
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 5.1, 0, TAU);
-    ctx.stroke();
-    ctx.restore();
-
-    // label geometry
-    const labelW = compact ? 98 : 129;
-    const labelH = compact ? 31 : 38;
-    let lx, ly, side;
-    if (city === SUZHOU) {
-      lx = p.x - 24 - labelW;
-      ly = p.y - labelH - 14;
-      side = 'left';
-    } else {
-      lx = p.x + 24;
-      ly = p.y + 11;
-      side = 'right';
-    }
-    lx = clamp(lx, 8, W - labelW - 8);
-    ly = clamp(ly, 44, H - labelH - 52);
-
-    const attachX = side === 'left' ? lx + labelW : lx;
-    const attachY = ly + labelH / 2;
-
-    ctx.save();
-    ctx.strokeStyle = hexToRgba(city.color, 0.26);
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(attachX, attachY);
-    ctx.stroke();
-
-    ctx.fillStyle = hexToRgba(city.color, 0.8);
-    ctx.beginPath();
-    ctx.arc(attachX, attachY, 1.7, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-
-    // label card
-    ctx.save();
-    ctx.shadowBlur = 20;
-    ctx.shadowColor = 'rgba(0,0,0,.5)';
-    roundRect(ctx, lx, ly, labelW, labelH, compact ? 7 : 9);
-    ctx.fillStyle = 'rgba(5,10,18,.76)';
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255,255,255,.10)';
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
-
-    ctx.fillStyle = city.color;
-    roundRect(ctx, lx, ly + 6, 1.8, labelH - 12, 1);
-    ctx.fill();
-
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#f7f3e8';
-    ctx.font = `600 ${compact ? 11 : 13}px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif`;
-    ctx.fillText(city.name, lx + 9, ly + (compact ? 11 : 13));
-    ctx.fillStyle = hexToRgba(city.color, 0.72);
-    ctx.font = `500 ${compact ? 7 : 7.5}px "Inter", sans-serif`;
-    ctx.letterSpacing = '0.12em';
-    ctx.fillText(city.en, lx + 9 + (compact ? 25 : 30), ly + (compact ? 11 : 13));
-    ctx.letterSpacing = '0px';
-
-    ctx.fillStyle = 'rgba(187,201,219,.72)';
-    ctx.font = `400 ${compact ? 7.2 : 8}px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif`;
-    const coord = city === SUZHOU ? '31.30°N · 120.62°E' : '33.87°S · 151.21°E';
-    ctx.fillText(coord, lx + 9, ly + (compact ? 23 : 27));
-    ctx.restore();
-  }
-
-  function drawSunDisk(t) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    const core = ctx.createRadialGradient(sunX - sunR * 0.18, sunY - sunR * 0.18, 0, sunX, sunY, sunR);
-    core.addColorStop(0, 'rgba(255,253,242,1)');
-    core.addColorStop(0.32, 'rgba(255,239,196,.98)');
-    core.addColorStop(0.72, 'rgba(255,195,102,.94)');
-    core.addColorStop(1, 'rgba(255,146,54,.25)');
-    ctx.fillStyle = core;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sunR, 0, TAU);
-    ctx.fill();
-
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.strokeStyle = 'rgba(255,226,166,.34)';
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sunR * 1.02, 0, TAU);
-    ctx.stroke();
-
-    const compact = W < 620;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.shadowBlur = 12;
-    ctx.shadowColor = 'rgba(0,0,0,.7)';
-    ctx.fillStyle = 'rgba(255,235,190,.92)';
-    ctx.font = `600 ${compact ? 10 : 12}px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif`;
-    ctx.fillText('太阳', sunX, sunY + sunR + (compact ? 14 : 18));
-    ctx.font = `400 ${compact ? 7 : 8}px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif`;
-    ctx.fillStyle = 'rgba(217,174,105,.62)';
-    ctx.fillText('光线射向地球', sunX, sunY + sunR + (compact ? 24 : 31));
-    ctx.restore();
-  }
-
-  function drawScene(t) {
-    ctx.clearRect(0, 0, W, H);
-    drawNebula();
-    drawStars(t);
-    drawSunGlow(t);
-    drawLightCone();
-    drawSunRays(t);
-    drawGlobe();
-    drawAxis();
-    drawGraticule();
-    if (W >= 620) {
-      drawGeoLabel(52 * DEG, 75 * DEG, '亚洲', 9);
-      drawGeoLabel(-26 * DEG, 118 * DEG, '澳大利亚', 8.5);
-    }
-    drawSubsolar(t);
-
-    const compact = W < 620;
-    drawCityPin(SUZHOU, t, compact);
-    drawCityPin(SYDNEY, t, compact);
-    drawSunDisk(t);
-  }
-
-  /* ============================================================
-     Orbit panel
-     ============================================================ */
-  const orbitCanvas = document.getElementById('orbit');
-  const octx = orbitCanvas.getContext('2d');
-  const orbitBlock = document.getElementById('orbitBlock');
-  const orbitDateEl = document.getElementById('orbitDate');
-  const orbitSeasonEl = document.getElementById('orbitSeason');
-  let OW = 300, OH = 106, ODPR = 1;
-
-  function resizeOrbit() {
-    const rect = orbitCanvas.getBoundingClientRect();
-    OW = Math.max(220, rect.width || 300);
-    OH = Math.max(90, rect.height || 106);
-    ODPR = Math.min(window.devicePixelRatio || 1, 2);
-    orbitCanvas.width = Math.round(OW * ODPR);
-    orbitCanvas.height = Math.round(OH * ODPR);
-    octx.setTransform(ODPR, 0, 0, ODPR, 0, 0);
-  }
-
-  function drawOrbit(t) {
-    const w = OW, h = OH;
-    octx.clearRect(0, 0, w, h);
-
-    const cx = w * 0.50;
-    const cy = h * 0.53;
-    const rx = Math.min(w * 0.335, 132);
-    const ry = Math.min(h * 0.305, 36);
-    const angle = state.angle;
-
-    // soft center glow
-    const bg = octx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, 60) * 1.3);
-    bg.addColorStop(0, 'rgba(255,190,94,.055)');
-    bg.addColorStop(0.5, 'rgba(255,170,70,.018)');
-    bg.addColorStop(1, 'rgba(255,170,70,0)');
-    octx.fillStyle = bg;
-    octx.fillRect(0, 0, w, h);
-
-    // orbit path
-    octx.save();
-    octx.beginPath();
-    octx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
-    octx.setLineDash([2.5, 5]);
-    octx.strokeStyle = 'rgba(208,224,240,.15)';
-    octx.lineWidth = 0.9;
-    octx.stroke();
-    octx.restore();
-
-    // progress arc
-    if (angle > 0.002) {
-      octx.save();
-      octx.beginPath();
-      const steps = Math.max(2, Math.ceil(angle / 0.035));
-      for (let i = 0; i <= steps; i++) {
-        const a = angle * (i / steps);
-        const x = cx + rx * Math.cos(a);
-        const y = cy - ry * Math.sin(a);
-        if (i === 0) octx.moveTo(x, y);
-        else octx.lineTo(x, y);
-      }
-      octx.strokeStyle = 'rgba(244,196,106,.48)';
-      octx.lineWidth = 1.4;
-      octx.stroke();
-      octx.restore();
-    }
-
-    // direction chevrons
-    for (let k = 0; k < 4; k++) {
-      const a = Math.PI / 4 + k * Math.PI / 2;
-      const x = cx + rx * Math.cos(a);
-      const y = cy - ry * Math.sin(a);
-      const tx = -rx * Math.sin(a);
-      const ty = -ry * Math.cos(a);
-      const l = Math.hypot(tx, ty) || 1;
-      const ux = tx / l, uy = ty / l;
-      octx.strokeStyle = 'rgba(215,230,245,.25)';
-      octx.lineWidth = 0.8;
-      octx.beginPath();
-      octx.moveTo(x - ux * 2.8 - uy * 2.6, y - uy * 2.8 + ux * 2.6);
-      octx.lineTo(x, y);
-      octx.lineTo(x - ux * 2.8 + uy * 2.6, y - uy * 2.8 - ux * 2.6);
-      octx.stroke();
-    }
-
-    // Sun
-    const sunGlow = octx.createRadialGradient(cx, cy, 0, cx, cy, 25);
-    sunGlow.addColorStop(0, 'rgba(255,247,218,.95)');
-    sunGlow.addColorStop(0.22, 'rgba(255,216,138,.58)');
-    sunGlow.addColorStop(0.58, 'rgba(255,165,72,.14)');
-    sunGlow.addColorStop(1, 'rgba(255,150,50,0)');
-    octx.fillStyle = sunGlow;
-    octx.beginPath();
-    octx.arc(cx, cy, 25, 0, TAU);
-    octx.fill();
-    octx.fillStyle = '#ffd98e';
-    octx.beginPath();
-    octx.arc(cx, cy, 5.2, 0, TAU);
-    octx.fill();
-    octx.strokeStyle = 'rgba(255,231,175,.5)';
-    octx.lineWidth = 0.8;
-    octx.beginPath();
-    octx.arc(cx, cy, 8.4, 0, TAU);
-    octx.stroke();
-    octx.fillStyle = 'rgba(255,215,147,.62)';
-    octx.textAlign = 'center';
-    octx.textBaseline = 'middle';
-    octx.font = '500 7.5px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
-    octx.fillText('太阳', cx, cy + 19);
-
-    // season points & labels
-    const labels = [
-      { a: 0, text: '冬至', color: 'rgba(244,196,106,.96)', align: 'left' },
-      { a: Math.PI / 2, text: '春分', color: 'rgba(184,203,222,.62)', align: 'center' },
-      { a: Math.PI, text: '夏至', color: 'rgba(184,203,222,.62)', align: 'right' },
-      { a: 3 * Math.PI / 2, text: '秋分', color: 'rgba(184,203,222,.62)', align: 'center' }
-    ];
-    octx.font = '500 8.5px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
-    octx.textBaseline = 'middle';
-    for (const item of labels) {
-      const x = cx + rx * Math.cos(item.a);
-      const y = cy - ry * Math.sin(item.a);
-      octx.fillStyle = item.color;
-      octx.textAlign = item.align;
-      if (item.a === 0) {
-        octx.fillText(item.text, x + 8, y + 1);
-        octx.strokeStyle = 'rgba(244,196,106,.34)';
-        octx.lineWidth = 0.8;
-        octx.beginPath();
-        octx.arc(x, y, 6.5, 0, TAU);
-        octx.stroke();
-      } else if (item.a === Math.PI) {
-        octx.fillText(item.text, x - 8, y + 1);
-      } else if (item.a === Math.PI / 2) {
-        octx.fillText(item.text, x, y - 9);
-      } else {
-        octx.fillText(item.text, x, y + 11);
-      }
-    }
-
-    // Earth marker
-    const ex = cx + rx * Math.cos(angle);
-    const ey = cy - ry * Math.sin(angle);
-    const dx = cx - ex, dy = cy - ey;
-    const dl = Math.hypot(dx, dy) || 1;
-    const ux = dx / dl, uy = dy / dl;
-
-    octx.save();
-    const halo = octx.createRadialGradient(ex, ey, 0, ex, ey, 18);
-    halo.addColorStop(0, 'rgba(122,201,239,.28)');
-    halo.addColorStop(1, 'rgba(122,201,239,0)');
-    octx.fillStyle = halo;
-    octx.beginPath();
-    octx.arc(ex, ey, 18, 0, TAU);
-    octx.fill();
-
-    const earthGrad = octx.createRadialGradient(ex + ux * 3.2, ey + uy * 3.2, 0.4, ex, ey, 7.2);
-    earthGrad.addColorStop(0, '#f1fbff');
-    earthGrad.addColorStop(0.28, '#9bd4f2');
-    earthGrad.addColorStop(0.62, '#2e6e9e');
-    earthGrad.addColorStop(1, '#06111e');
-    octx.fillStyle = earthGrad;
-    octx.beginPath();
-    octx.arc(ex, ey, 7.2, 0, TAU);
-    octx.fill();
-
-    // fixed axial direction, drawn in the same direction at every orbital position
-    const ax = 0.42, ay = -0.91;
-    octx.strokeStyle = 'rgba(230,242,255,.56)';
-    octx.lineWidth = 0.9;
-    octx.beginPath();
-    octx.moveTo(ex - ax * 9.5, ey - ay * 9.5);
-    octx.lineTo(ex + ax * 9.5, ey + ay * 9.5);
-    octx.stroke();
-    octx.fillStyle = 'rgba(244,196,106,.8)';
-    octx.beginPath();
-    octx.arc(ex + ax * 9.5, ey + ay * 9.5, 1.2, 0, TAU);
-    octx.fill();
-
-    octx.strokeStyle = 'rgba(238,249,255,.58)';
-    octx.lineWidth = 0.9;
-    octx.beginPath();
-    octx.arc(ex, ey, 7.2, 0, TAU);
-    octx.stroke();
-    octx.restore();
-
-    // winter solstice halo
-    const wpulse = reduceMotion ? 0.4 : (Math.sin(t * 2.0) + 1) / 2;
-    octx.save();
-    octx.strokeStyle = `rgba(244,196,106,${0.10 + 0.20 * (1 - wpulse)})`;
-    octx.lineWidth = 0.8;
-    octx.beginPath();
-    octx.arc(cx + rx, cy, 7.5 + wpulse * 4.5, 0, TAU);
-    octx.stroke();
-    octx.restore();
-  }
-
-  /* ============================================================
-     Orbit readout
-     ============================================================ */
-  const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  const SEGMENTS = [
-    { startDoy: 355, length: 89, season: '冬季', event: '冬至' },
-    { startDoy: 79, length: 93, season: '春季', event: '春分' },
-    { startDoy: 172, length: 94, season: '夏季', event: '夏至' },
-    { startDoy: 266, length: 89, season: '秋季', event: '秋分' }
-  ];
-  let lastDateText = '';
-  let lastSeasonText = '';
-
-  function doyToMonthDay(doy) {
-    let d = clamp(Math.floor(doy), 1, 365);
-    for (let m = 0; m < 12; m++) {
-      if (d <= MONTH_DAYS[m]) return [m + 1, d];
-      d -= MONTH_DAYS[m];
-    }
-    return [12, 31];
-  }
-
-  function updateOrbitReadout() {
-    const q = Math.PI / 2;
-    let segIndex = Math.floor(state.angle / q) % 4;
-    if (segIndex < 0) segIndex += 4;
-    const seg = SEGMENTS[segIndex];
-    const local = (state.angle - segIndex * q) / q;
-    const doy = ((seg.startDoy - 1 + local * seg.length) % 365) + 1;
-    const [month, day] = doyToMonthDay(doy);
-    const dateText = `${month}月${day}日`;
-
-    const nearest = state.angle / q;
-    const distToEvent = Math.abs(nearest - Math.round(nearest));
-    let seasonText;
-    if (distToEvent < 0.045) {
-      const ev = SEGMENTS[((Math.round(nearest) % 4) + 4) % 4].event;
-      seasonText = `${ev} · 北半球`;
-    } else {
-      seasonText = `${seg.season} · 北半球`;
-    }
-
-    if (dateText !== lastDateText) {
-      orbitDateEl.textContent = dateText;
-      lastDateText = dateText;
-    }
-    if (seasonText !== lastSeasonText) {
-      orbitSeasonEl.textContent = seasonText;
-      lastSeasonText = seasonText;
-    }
-  }
-
-  /* ============================================================
-     Sizing / lifecycle
-     ============================================================ */
-  function resizeAll() {
-    const rect = visual.getBoundingClientRect();
-    W = Math.max(320, rect.width);
-    H = Math.max(420, rect.height);
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    scene.width = Math.round(W * DPR);
-    scene.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-    layoutScene();
-    makeStars();
-    renderGlobe('high');
-    globeDirty = false;
-    globeQuality = 'high';
-    resizeOrbit();
-  }
-
-  let resizeTimer = 0;
-  const scheduleResize = () => {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(resizeAll, 90);
-  };
-
-  if ('ResizeObserver' in window) {
-    const ro = new ResizeObserver(scheduleResize);
-    ro.observe(visual);
-    ro.observe(orbitBlock);
-  } else {
-    window.addEventListener('resize', scheduleResize);
-  }
-  window.addEventListener('orientationchange', scheduleResize);
-
-  /* ============================================================
-     Controls
-     ============================================================ */
-  const playBtn = document.getElementById('playBtn');
-  const resetBtn = document.getElementById('resetBtn');
-
-  function syncPlayButton() {
-    const icon = playBtn.querySelector('.btn-icon');
-    const label = playBtn.querySelector('.btn-label');
-    playBtn.classList.toggle('is-paused', !state.playing);
-    orbitBlock.classList.toggle('is-paused', !state.playing);
-    if (state.playing) {
-      icon.textContent = 'Ⅱ';
-      label.textContent = '暂停公转';
-    } else {
-      icon.textContent = '▶';
-      label.textContent = '开始公转';
-    }
-  }
-
-  playBtn.addEventListener('click', () => {
-    state.playing = !state.playing;
-    syncPlayButton();
-  });
-
-  resetBtn.addEventListener('click', () => {
-    state.angle = 0;
-    state.hold = 2.2;
-    state.playing = true;
-    spin = 0;
-    normalizeSpin();
-    requestGlobeRender('high');
-    syncPlayButton();
-    updateOrbitReadout();
-  });
-
-  window.addEventListener('keydown', (e) => {
-    if (e.code !== 'Space' || e.repeat) return;
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'A') return;
-    e.preventDefault();
-    state.playing = !state.playing;
-    syncPlayButton();
-  });
-
-  /* ============================================================
-     Dragging the Earth
-     ============================================================ */
-  function isOverGlobe(clientX, clientY) {
-    const rect = scene.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    return Math.hypot(x - CX, y - CY) <= R * 1.08;
-  }
-
-  function updateSceneCursor(e) {
-    if (dragState.active || e.pointerType !== 'mouse') return;
-    scene.style.cursor = isOverGlobe(e.clientX, e.clientY) ? 'grab' : 'default';
-  }
-
-  scene.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (!isOverGlobe(e.clientX, e.clientY)) return;
-
-    dragState.active = true;
-    dragState.pointerId = e.pointerId;
-    dragState.lastX = e.clientX;
-    dragState.moved = false;
-    visual.classList.add('is-dragging');
-    scene.style.cursor = 'grabbing';
-    try { scene.setPointerCapture(e.pointerId); } catch {}
-    e.preventDefault();
-  });
-
-  scene.addEventListener('pointermove', (e) => {
-    if (!dragState.active) {
-      updateSceneCursor(e);
-      return;
-    }
-    if (e.pointerId !== dragState.pointerId) return;
-
-    const dx = e.clientX - dragState.lastX;
-    dragState.lastX = e.clientX;
-    if (Math.abs(dx) < 0.2) return;
-
-    dragState.moved = true;
-    spin += (dx / Math.max(R, 120)) * 0.95;
-    normalizeSpin();
-    requestGlobeRender('drag');
-  });
-
-  function endEarthDrag(e) {
-    if (!dragState.active) return;
-    if (e && e.pointerId !== dragState.pointerId) return;
-
-    const pointerId = dragState.pointerId;
-    const wasMoved = dragState.moved;
-    dragState.active = false;
-    dragState.pointerId = null;
-    dragState.moved = false;
-    visual.classList.remove('is-dragging');
-    scene.style.cursor = 'grab';
-    try {
-      if (scene.hasPointerCapture(pointerId)) scene.releasePointerCapture(pointerId);
-    } catch {}
-    if (wasMoved) requestGlobeRender('high');
-  }
-
-  scene.addEventListener('pointerup', endEarthDrag);
-  scene.addEventListener('pointercancel', endEarthDrag);
-  scene.addEventListener('lostpointercapture', endEarthDrag);
-  scene.addEventListener('pointerleave', (e) => {
-    if (!dragState.active && e.pointerType === 'mouse') scene.style.cursor = 'default';
-  });
-
-  visual.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    spin += (e.key === 'ArrowRight' ? 1 : -1) * 0.14;
-    normalizeSpin();
-    requestGlobeRender('high');
-  });
-
-  /* ============================================================
-     Data — solar geometry
-     ============================================================ */
-  function solarNoonAltitude(latDeg, decDeg) {
-    return 90 - Math.abs(latDeg - decDeg);
-  }
-
-  function dayLengthHours(latDeg, decDeg) {
-    const lat = latDeg * DEG;
-    const dec = decDeg * DEG;
-    const h0 = -0.833 * DEG;
-    const cosH = (Math.sin(h0) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec));
-    if (cosH <= -1) return 24;
-    if (cosH >= 1) return 0;
-    return (2 * Math.acos(cosH) * 180 / Math.PI) / 15;
-  }
-
-  function formatHM(hours) {
-    const total = Math.round(hours * 60);
-    return { h: Math.floor(total / 60), m: total % 60 };
-  }
-
-  function setCityStats() {
-    const dec = -TROPIC;
-    const szAlt = solarNoonAltitude(31.30, dec);
-    const sydAlt = solarNoonAltitude(-33.87, dec);
-    const szH = dayLengthHours(31.30, dec);
-    const sydH = dayLengthHours(-33.87, dec);
-    const szHM = formatHM(szH);
-    const sydHM = formatHM(sydH);
-
-    const szAltEl = document.getElementById('szAlt');
-    const sydAltEl = document.getElementById('sydAlt');
-    const szDayEl = document.getElementById('szDay');
-    const sydDayEl = document.getElementById('sydDay');
-    const szBar = document.getElementById('szBar');
-    const sydBar = document.getElementById('sydBar');
-
-    szAltEl.innerHTML = `${szAlt.toFixed(1)}<small>°</small>`;
-    sydAltEl.innerHTML = `${sydAlt.toFixed(1)}<small>°</small>`;
-    szDayEl.innerHTML = `${szHM.h}<small>时</small>${String(szHM.m).padStart(2, '0')}<small>分</small>`;
-    sydDayEl.innerHTML = `${sydHM.h}<small>时</small>${String(sydHM.m).padStart(2, '0')}<small>分</small>`;
-    szBar.style.setProperty('--day', `${(szH / 24 * 100).toFixed(1)}%`);
-    sydBar.style.setProperty('--day', `${(sydH / 24 * 100).toFixed(1)}%`);
-  }
-
-  /* ============================================================
-     Animation loop
-     ============================================================ */
-  function tick(now) {
-    requestAnimationFrame(tick);
-
-    const elapsed = now - state.lastFrame;
-    if (elapsed < 30) return;
-    const dt = Math.min(0.06, elapsed / 1000);
-    state.lastFrame = now;
-
-    if (state.playing) {
-      if (state.hold > 0) {
-        state.hold -= dt;
-      } else {
-        state.angle = (state.angle + dt * (TAU / 120)) % TAU;
-      }
-    }
-
-    if (globeDirty) {
-      renderGlobe(globeQuality);
-      globeDirty = false;
-    }
-
-    const t = reduceMotion ? 0 : now / 1000;
-    drawScene(t);
-    drawOrbit(t);
-    updateOrbitReadout();
-  }
-
-  /* ============================================================
-     Boot
-     ============================================================ */
-  buildWorldTexture();
-  resizeAll();
-  setCityStats();
-  syncPlayButton();
-  updateOrbitReadout();
-  drawScene(0);
-  drawOrbit(0);
-
-  // A second pass after webfonts settle keeps canvas labels crisp.
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      drawScene(0);
-      drawOrbit(0);
-    }).catch(() => {});
-  }
-
-  requestAnimationFrame((now) => {
-    state.lastFrame = now;
-    requestAnimationFrame(tick);
-  });
-})();
-</script>
+        addMarker(suzhouPos, 0x7ec8e3);
+        addMarker(sydneyPos, 0xffb347);
+
+        // 公转轨道线
+        const orbitPoints = [];
+        const orbitRadius = 8;
+        for (let i = 0; i <= 64; i++) {
+            const angle = (i / 64) * Math.PI * 2;
+            orbitPoints.push(new THREE.Vector3(Math.cos(angle) * orbitRadius, 0, Math.sin(angle) * orbitRadius));
+        }
+        const orbitGeometry = new THREE.BufferGeometry().setFromPoints(orbitPoints);
+        const orbitMaterial = new THREE.LineBasicMaterial({ color: 0x446688, transparent: true, opacity: 0.3 });
+        const orbitLine = new THREE.LineLoop(orbitGeometry, orbitMaterial);
+        scene.add(orbitLine);
+
+        // 太阳到地球的连线
+        const sunToEarthLineMaterial = new THREE.LineBasicMaterial({ color: 0xffaa33, transparent: true, opacity: 0.2 });
+        const sunToEarthPoints = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(8, 0, 0)];
+        const sunToEarthLineGeometry = new THREE.BufferGeometry().setFromPoints(sunToEarthPoints);
+        const sunToEarthLine = new THREE.Line(sunToEarthLineGeometry, sunToEarthLineMaterial);
+        scene.add(sunToEarthLine);
+
+        // --- 动画循环 ---
+        function animate() {
+            // 云层缓慢旋转
+            if (cloudMesh) {
+                cloudMesh.rotation.y += 0.0005;
+            }
+            // 太阳自转
+            sun.rotation.y += 0.001;
+            sunGlow.rotation.y += 0.0005;
+            // 星空缓慢旋转
+            stars.rotation.y += 0.0001;
+
+            controls.update();
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        // --- 窗口自适应 ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 为了确保纹理加载后地球显示，给一个简单的提示
+        console.log('地球纹理加载中，请稍候...');
+    </script>
 </body>
 </html>
