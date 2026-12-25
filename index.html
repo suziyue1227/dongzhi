@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="日地月三维互动演示：模拟日期与时刻，查看太阳直射点、昼夜长短与月相">
-    <title>日·地·月 — 四季与昼夜</title>
+    <meta name="description" content="苏州工业园区景城学校第十四届国际文化节冬至小报：日地月三维互动演示，模拟日期与时刻，查看太阳直射点、昼夜长短与月相">
+    <title>冬至小报 · 苏州工业园区景城学校第十四届国际文化节</title>
     <style>
         :root {
             --accent: #ffaa2b;
@@ -69,6 +69,21 @@
             font-size: 0.76rem;
             line-height: 1.6;
             color: rgba(233, 241, 255, 0.72);
+        }
+
+        #info .credit {
+            margin: 9px 0 0;
+            padding-top: 8px;
+            border-top: 1px solid rgba(150, 185, 255, 0.14);
+            font-size: 0.68rem;
+            line-height: 1.6;
+            letter-spacing: 0.3px;
+            color: rgba(233, 241, 255, 0.55);
+        }
+
+        #info .credit b {
+            font-weight: 500;
+            color: rgba(255, 190, 90, 0.85);
         }
 
         #data { padding: 11px 14px 10px; }
@@ -285,6 +300,7 @@
         <div id="info" class="card">
             <h1>☀️ 日 · 地 · 月</h1>
             <p id="seasonTxt">太阳直射南回归线，北半球白昼最短，南半球正值盛夏。</p>
+            <div class="credit">本作品为　<b>苏州工业园区景城学校</b><br>第十四届国际文化节 · 冬至小报</div>
         </div>
 
         <div id="data" class="card">
@@ -637,7 +653,7 @@
         }
 
         const earthMaterial = new THREE.MeshPhongMaterial({
-            color: 0x7d93ad,
+            color: 0x35506e,
             normalScale: new THREE.Vector2(0.75, 0.75),
             specular: new THREE.Color(0x0f1620),
             shininess: 8
@@ -892,8 +908,17 @@
             closeup = closeupMode;
 
             const aspect = window.innerWidth / window.innerHeight;
+            const W = window.innerWidth;
+            const H = window.innerHeight;
             camera.aspect = aspect;
             camera.fov = aspect < 1 ? 60 : 45;
+
+            // 竖屏时把画面整体下移，避开左上角的信息卡
+            if (aspect < 1) {
+                camera.setViewOffset(W, H, 0, -Math.min(H * 0.085, 76), W, H);
+            } else {
+                camera.clearViewOffset();
+            }
             camera.updateProjectionMatrix();
 
             const vHalf = camera.fov * D2R / 2;
